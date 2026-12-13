@@ -1,0 +1,29 @@
+{
+  "p1_dn40_single_s300": {
+    "n": 10000,
+    "errors": 2619,
+    "intra_superclass": 942,
+    "inter_superclass": 1677,
+    "intra_share": 0.35967926689576174,
+    "inter_share": 0.6403207331042382,
+    "error_rate": 26.19
+  },
+  "p1_dn40_snap_a02_s300": {
+    "n": 10000,
+    "errors": 2253,
+    "intra_superclass": 852,
+    "inter_superclass": 1401,
+    "intra_share": 0.3781624500665779,
+    "inter_share": 0.6218375499334221,
+    "error_rate": 22.53
+  },
+  "p2_rn20_snapkd_dn40": {
+    "n": 10000,
+    "errors": 2945,
+    "intra_superclass": 1097,
+    "inter_superclass": 1848,
+    "intra_share": 0.3724957555178268,
+    "inter_share": 0.6275042444821731,
+    "error_rate": 29.45
+  }
+}

@@ -1,0 +1,690 @@
+% =====================================================================
+%  Snapshot Ensembles + Knowledge Distillation on CIFAR-100
+%  HUST Beamer deck -- built on beamer_template_hd/Slide_HUST.tex
+%
+%  Compile (3 passes; TikZ remember-picture nodes and the TOC need them):
+%      cd beamer && pdflatex -interaction=nonstopmode main.tex
+%
+%  Every number on these slides is read from results/ (canonical metrics)
+%  and the written report; no value is invented.
+% =====================================================================
+\documentclass[t, aspectratio=169]{beamer}
+\usepackage[T5,T1]{fontenc} % T5 loaded for Vietnamese; T1 (last) stays default
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}        % native vector glyphs for both T1 and T5
+\usepackage{amsthm,amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{colortbl}
+
+% --- MARGIN CONFIGURATION (must stay here, before the theme) ---
+\def\slideContentLeftMargin{0.5cm}
+\def\slideContentRightMargin{1cm}
+\def\hustHeaderHeight{1cm}
+\def\slideContentBotMargin{3.5cm}
+
+\usepackage[blue, 169]{beamerthemeHUST}
+
+% --- Title page positioning, exactly as in Slide_HUST.tex ---
+\renewcommand{\titlePageTitleX}{-0.5cm}
+\renewcommand{\titlePageTitleY}{-0.5cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+
+\graphicspath{{images/}{figures/}}
+
+% --- Small typographic helpers (plain text, no template overrides) ---
+\newcommand{\tightlist}{\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}%
+  \setlength{\topsep}{2pt}\setlength{\parsep}{0pt}}
+\newcommand{\takeaway}[1]{\par\vspace{2pt}%
+  {\footnotesize\textcolor{hustprimary}{\textbf{Takeaway:}}~#1}}
+\newcommand{\src}[1]{\par\vspace{1pt}{\scriptsize\textcolor{black!55}{#1}}}
+\newcommand{\hl}[1]{\textcolor{hustprimary}{\textbf{#1}}}
+\newcommand{\tabnote}[1]{\par\vspace{2pt}{\scriptsize\textcolor{black!65}{#1}}}
+
+\title{Snapshot Ensembles \& Knowledge Distillation}
+\subtitle{From Cyclic Minima to Compact Students on CIFAR-100}
+\author{\texorpdfstring{%
+  \vn{Đào Minh Tâm} - 202400115 \\
+  \vn{Đặng Xuân Bách} - 202516664%
+}{Dao Minh Tam - 202400115, Dang Xuan Bach - 202516664}}
+\institute{Hanoi University of Science and Technology}
+
+% Cover author heading: the group label instead of the default "Presented by:".
+\renewcommand{\hustAuthorLabel}{Group 21}
+
+\begin{document}
+
+	% =================================================================
+	% COVER  (theme-drawn: background, title block, page number)
+	% =================================================================
+	\husttitlepage
+
+	% =================================================================
+	% OUTLINE
+	% =================================================================
+	\showPageNumber
+
+	\begin{frame}{Outline}
+		\small
+		\vspace*{-4mm}
+		\tableofcontents
+	\end{frame}
+
+	\resetPageCount
+
+	\useStyleHustFull
+	\useThinBar
+
+	% =================================================================
+	\section{Problem and design}
+	% =================================================================
+
+	\begin{frame}{Two multipliers stand between us and ensembles}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\small
+				\begin{itemize}\tightlist
+					\item Ensembles win because members make \emph{different} mistakes.
+					\item Training costs $M$ runs; inference costs $M$ forward passes.
+					\item \hl{Snapshots} remove the training multiplier: one run, $M$ minima.
+					\item \hl{Distillation} removes the inference multiplier: one model, $m$ teachers.
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.46\textwidth}
+				\centering
+				\footnotesize
+				\setlength{\tabcolsep}{5pt}
+				\renewcommand{\arraystretch}{1.12}
+				\begin{tabular}{@{}lrr@{}}
+					\toprule
+					System & Train & Infer \\
+					\midrule
+					Single model          & $B$       & 1 \\
+					True ensemble         & $M\,B$    & $M$ \\
+					Snapshot ensemble     & $B$       & $m$ \\
+					Snapshot + KD         & $B+B_s$   & \hl{1} \\
+					\bottomrule
+				\end{tabular}
+
+				\tabnote{Note: $M=6$, $m\le M$; $B=300$, $B_s=200$ epochs.}
+			\end{column}
+		\end{columns}
+
+		\vspace{4pt}
+		\takeaway{does the composition keep \emph{both} savings --- and at what accuracy?}
+	\end{frame}
+
+	\begin{frame}{Four questions, one controlled protocol}
+		\small
+		\begin{description}\tightlist
+			\item[\hl{RQ1}] Can published CIFAR-100 errors be reproduced at a fixed budget?
+			\item[\hl{RQ2}] Where does the ensemble gain come from --- diversity, calibration, or error type?
+			\item[\hl{RQ3}] Do snapshot soft targets beat hard labels and single-teacher KD?
+			\item[\hl{RQ4}] Do aggregation, decoupled KD or weight averaging improve the frontier?
+		\end{description}
+
+		\vspace{5pt}
+		\begin{columns}[T]
+			\begin{column}{0.47\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item Stratified 45k/5k train--val, untouched 10k test.
+					\item Validation only for model selection.
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.49\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item 5 architectures, 64 logged runs, one split.
+					\item Error, NLL and ECE (15 bins) for every run.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+
+		\vspace{3pt}
+		\takeaway{the test split is read once per configuration --- no tuning against it.}
+	\end{frame}
+
+	% =================================================================
+	\section{Method}
+	% =================================================================
+
+	\begin{frame}{Snapshot ensembling: one run, six minima}
+		\begin{columns}[T]
+			\begin{column}{0.47\textwidth}
+				\footnotesize
+				Iteration-level cosine annealing with restarts:
+				\[
+					\alpha(t)=\frac{\alpha_0}{2}\left[\cos\left(\frac{\pi\,\mathrm{mod}(t-1,\lceil T/M\rceil)}{\lceil T/M\rceil}\right)+1\right]
+				\]
+				and the last-$m$ output average:
+				\[
+					h_{\mathrm{ens}}(x;m)=\frac{1}{m}\sum_{j=0}^{m-1}h_{M-j}(x)
+				\]
+				\begin{itemize}\tightlist
+					\item Restart ejects, annealing descends.
+					\item Snapshot stored at every cycle end.
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.51\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_lr.pdf}
+
+				\tabnote{Cyclic cosine schedule ($\alpha_0=0.2$, $M=6$, $B=300$).}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Knowledge distillation: soft targets, $T^2$-corrected}
+		\small
+		Temperature-softened teacher, trained from an $m$-member ensemble:
+		\[
+			p_i^{(T)}(x)=\frac{\exp\!\left(z_i(x)/T\right)}{\sum_{j}\exp\!\left(z_j(x)/T\right)},
+			\qquad
+			p_t^{(T)}(x)=\frac{1}{m}\sum_{k=1}^{m}\mathrm{softmax}\!\left(z_k(x)/T\right)
+		\]
+		\[
+			\mathcal{L}_{\mathrm{KD}}=(1-\gamma)\,\mathrm{CE}\!\left(y,\mathrm{softmax}(z_s)\right)
+			+\gamma\,T^{2}\,\mathrm{KL}\!\left(p_t^{(T)}\,\middle\|\,\mathrm{softmax}(z_s/T)\right)
+		\]
+		\footnotesize
+		\begin{itemize}\tightlist
+			\item The $T^{2}$ factor keeps the soft gradient $O(1)$ as $T$ grows: high temperature $\Rightarrow$ logit matching.
+			\item Validation selects $T=8$ and $\gamma=0.5$ (see the backup slides); a large $T$ is essential for a 0.28M-parameter student.
+			\item The hard term keeps a real weight: $1-\gamma>0$ in every configuration we report.
+		\end{itemize}
+	\end{frame}
+
+	% =================================================================
+	\section{Reproduction}
+	% =================================================================
+
+	\begin{frame}{Protocol: one split, five networks, fixed budgets}
+		\begin{columns}[T]
+			\begin{column}{0.58\textwidth}
+				\centering
+				\scriptsize
+				\setlength{\tabcolsep}{3.5pt}
+				\renewcommand{\arraystretch}{1.1}
+				\begin{tabular}{@{}lrlr@{}}
+					\toprule
+					Network & Params & Role & Budget \\
+					\midrule
+					DenseNet-40 & 1.10M & teacher, workhorse & $M=6$, 300 ep \\
+					Wide-ResNet-32-4 & 7.42M & mid-capacity teacher & $M=5$, 200 ep \\
+					DenseNet-100 & 28.28M & flagship (bs 32) & $M=5$, 150 ep \\
+					CIFAR ResNet-20 & 0.28M & residual student & 200 ep \\
+					MobileNetV2 & 2.35M & cross-family student & 200 ep \\
+					\bottomrule
+				\end{tabular}
+			\end{column}
+			\begin{column}{0.40\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item 50k images split 45k/5k; 10k test never trained on.
+					\item Metric: \hl{test error (\%)}; NLL and ECE for reliability.
+					\item Targets: on-the-fly (student's crop) or cached.
+					\item SGD + Nesterov, weight decay $10^{-4}$, bf16, batch 64.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+
+		\vspace{3pt}
+		\takeaway{same split, same augmentation, same epochs --- differences are attributable.}
+	\end{frame}
+
+	\begin{frame}{Reproduction: the ordering survives}
+		\begin{columns}[T]
+			\begin{column}{0.53\textwidth}
+				\footnotesize
+				\setlength{\tabcolsep}{4pt}
+				\renewcommand{\arraystretch}{1.15}
+				\begin{tabular}{@{}lcccc@{}}
+					\toprule
+					Teacher & Single & Ens. & Publ. & $\Delta$ \\
+					\midrule
+					DenseNet-40 & 26.19 & \hl{22.53} & 21.93 & $+0.60$ \\
+					Wide-ResNet-32-4 & 23.24 & \hl{20.69} & 21.56 & $-0.87$ \\
+					DenseNet-100$^{\ast}$ & 20.21 & 18.93 & 17.41 & $+1.52$ \\
+					\bottomrule
+				\end{tabular}
+
+				\tabnote{Test error (\%); $\Delta = \text{ours} - \text{published}$;
+				$^{\ast}$compute-limited ($B=150$, batch size 32).}
+
+				\vspace{4pt}
+				\scriptsize
+				\textbf{DenseNet-40 controls} keep the published ordering:\\
+				snapshot $\alpha_0=0.2$ 22.53 $<$ single-cycle 23.61 $<$ snapshot
+				$\alpha_0=0.1$ 24.16 $<$ no-cycle 25.28 $<$ single 26.19.
+			\end{column}
+			\begin{column}{0.44\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_repro_bars.pdf}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{From one run to an ensemble}
+		\begin{columns}[T]
+			\begin{column}{0.47\textwidth}
+				\centering
+				\includegraphics[height=4.55cm]{figures/fig_dynamics.pdf}
+			\end{column}
+			\begin{column}{0.51\textwidth}
+				\centering
+				\includegraphics[height=4.55cm]{figures/fig_scaling.pdf}
+			\end{column}
+		\end{columns}
+
+		\vspace{5pt}
+		\footnotesize
+		Six snapshots (22.53\%) match a true ensemble of two to three independently
+		trained DenseNet-40 models (23.35\% at $m=2$, 21.95\% at $m=3$) --- one run, not three.
+	\end{frame}
+
+	% =================================================================
+	\section{Diagnostics}
+	% =================================================================
+
+	\begin{frame}{Why it works: competent disagreement}
+		\begin{columns}[T]
+			\begin{column}{0.60\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_corr.pdf}
+
+				\tabnote{Pairwise Pearson correlation of softmax outputs (6 snapshots).}
+			\end{column}
+			\begin{column}{0.37\textwidth}
+				\scriptsize
+				\setlength{\tabcolsep}{3pt}
+				\renewcommand{\arraystretch}{1.15}
+				\begin{tabular}{@{}lrr@{}}
+					\toprule
+					& Cyclic & No-cyc. \\
+					\midrule
+					Mean $\rho$      & 0.892 & 0.823 \\
+					Last-3 $\rho$    & 0.916 & 0.965 \\
+					Disagree (\%)    & 21.4  & 29.7 \\
+					Oracle (\%)      & 86.90 & 86.08 \\
+					Gain (pp)        & $+3.36$ & $+1.38$ \\
+					\bottomrule
+				\end{tabular}
+
+				\vspace{3pt}
+				\footnotesize
+				Lower mean $\rho$ is \emph{not} better: the no-cycle ensemble saves three
+				weak early snapshots (35.7--36.9\% error each), so its diversity is useless.
+			\end{column}
+		\end{columns}
+
+		\vspace{2pt}
+		\takeaway{diversity must come from \emph{competent} members.}
+	\end{frame}
+
+	\begin{frame}{Where intuition fails: the interpolation barrier}
+		\footnotesize
+		Interpolate weights $\theta(\lambda)=\lambda\hat{\theta}_M+(1-\lambda)\hat{\theta}_i$
+		and evaluate raw, then re-estimate BatchNorm statistics on 6{,}400 training images:
+		\vspace{2pt}
+
+		\begin{columns}[T]
+			\begin{column}{0.58\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_interp.pdf}
+			\end{column}
+			\begin{column}{0.39\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item Raw paths peak at 84\% error: snapshots look like separate basins.
+					\item After BN recomputation every path stays at 26--35\%.
+					\item The barrier is an activation-statistics artefact --- output-space diversity does not imply disjoint basins.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Calibration and the anatomy of the error}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\scriptsize
+				\setlength{\tabcolsep}{3.5pt}
+				\renewcommand{\arraystretch}{1.12}
+				\begin{tabular}{@{}lrrr@{}}
+					\toprule
+					Model & Test err. (\%) & NLL & ECE (\%) \\
+					\midrule
+					DenseNet-40 single     & 26.19 & 1.307 & 14.27 \\
+					DenseNet-40 6-snap     & \hl{22.53} & \hl{0.862} & \hl{2.84} \\
+					ResNet-20 scratch      & 33.74 & 1.481 & 15.47 \\
+					ResNet-20 single-KD    & 29.98 & 1.492 & 16.56 \\
+					ResNet-20 snap-KD      & 29.45 & 1.238 & 13.93 \\
+					\bottomrule
+				\end{tabular}
+
+				\vspace{3pt}
+
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item More accurate \emph{and} less confident:
+					      mean confidence 88.07\% $\rightarrow$ 80.29\%.
+					\item Inter-superclass errors drop 16.5\% relative
+					      ($1677\rightarrow1401$) vs.\ 9.6\% intra ($942\rightarrow852$).
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.47\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_superclass.pdf}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	% =================================================================
+	\section{Distillation}
+	% =================================================================
+
+	\begin{frame}{Distillation matrix: same student, three supervisions}
+		\centering
+		\scriptsize
+		\setlength{\tabcolsep}{4pt}
+		\renewcommand{\arraystretch}{1.1}
+		\begin{tabular}{@{}llllrrr@{}}
+			\toprule
+			Student & Teacher & Supervision & Targets & Test err. & NLL & ECE \\
+			\midrule
+			ResNet-20 & --- & Scratch & --- & 33.74 & 1.481 & 15.47 \\
+			ResNet-20 & DenseNet-40 & Single-KD & on-the-fly & 29.98 & 1.492 & 16.56 \\
+			ResNet-20 & DenseNet-40 & Snapshot-KD & on-the-fly & \hl{29.45} & \hl{1.238} & \hl{13.93} \\
+			ResNet-20 & DenseNet-40 & Snapshot-KD & cached & 30.15 & 1.393 & 15.87 \\
+			ResNet-20 & Wide-ResNet-32-4 & Single-KD & on-the-fly & 31.17 & 1.582 & 18.28 \\
+			ResNet-20 & DenseNet-100 & Snapshot-KD & cached & 30.97 & 1.665 & 19.12 \\
+			MobileNetV2 & --- & Scratch & --- & 31.30 & 1.408 & 15.13 \\
+			MobileNetV2 & DenseNet-40 & Single-KD & on-the-fly & 26.96 & 1.376 & 16.11 \\
+			MobileNetV2 & DenseNet-40 & Snapshot-KD & cached & 27.96 & 1.201 & 14.14 \\
+			\bottomrule
+		\end{tabular}
+
+		\vspace{3pt}
+		\begin{columns}[T]
+			\begin{column}{0.49\textwidth}
+				\raggedright\footnotesize
+				\begin{itemize}\tightlist
+					\item KD gain: $-3.76$ (ResNet-20), $-4.34$ points (MobileNetV2).
+					\item Ensemble targets add $-0.53$ and cut ECE $16.56\rightarrow13.93$.
+				\end{itemize}
+			\end{column}
+			\begin{column}{0.47\textwidth}
+				\raggedright\footnotesize
+				\begin{itemize}\tightlist
+					\item Cached targets cost 0.70 points (control row).
+					\item Error is top-1 test error on the 10k split.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{The capacity gap: a better teacher, a worse student}
+		\begin{columns}[T]
+			\begin{column}{0.52\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_capacity.pdf}
+			\end{column}
+			\begin{column}{0.45\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item DenseNet-40 (22.53\%) gives the best ensemble student: 29.45\%.
+					\item DenseNet-100 is the most accurate teacher (18.93\%), yet its cached-target student reaches 30.97\% --- 0.82 worse than the cached DenseNet-40 baseline (30.15\%).
+					\item Same inversion for single-KD: 29.98 $\rightarrow$ 31.17 $\rightarrow$ 31.39.
+					\item Part of the gap is sharpness: the WRN student returns to 29.89\% at $T=8$.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Low data: dark knowledge pays most when labels are scarce}
+		\begin{columns}[T]
+			\begin{column}{0.44\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item 10\% of the split: 69.11 $\rightarrow$ \hl{52.98} ($-16.13$).
+					\item 25\%: 52.47 $\rightarrow$ \hl{40.95} ($-11.52$).
+					\item 100\%: 33.74 $\rightarrow$ \hl{29.45} ($-4.29$).
+				\end{itemize}
+
+				\vspace{3pt}
+				The gain grows monotonically as labels disappear: soft targets supply
+				information per example that a one-hot label cannot.
+			\end{column}
+			\begin{column}{0.53\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_lowdata.pdf}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	% =================================================================
+	\section{Ablations and modifications}
+	% =================================================================
+
+	\begin{frame}{Ablations: cycles, restart rate, budget}
+		\begin{columns}[T]
+			\begin{column}{0.61\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_abl.pdf}
+
+				\tabnote{DenseNet-40, $B=300$.}
+			\end{column}
+			\begin{column}{0.36\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item $M=6$--$8$ is flat-optimal (22.53, 22.73); $M=2$ costs 1.53 points.
+					\item $\alpha_0=0.2$ wins (22.53); $\alpha_0=0.05$ degrades to 26.02.
+					\item Budget: at $B=60$ snapshots beat single-cycle 28.18 vs 34.41; at matched $\alpha_0=0.2$, $B=300$: 22.53 vs 23.61.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Modifications: what actually helps the student}
+		\begin{columns}[T]
+			\begin{column}{0.56\textwidth}
+				\scriptsize
+				\setlength{\tabcolsep}{3.5pt}
+				\renewcommand{\arraystretch}{1.1}
+				\begin{tabular}{@{}lrrr@{}}
+					\toprule
+					Target rule (cached) & Test err. (\%) & NLL & ECE (\%) \\
+					\midrule
+					Uniform (reference)  & 30.15 & 1.393 & 15.87 \\
+					Logit average        & 31.00 & 1.443 & 16.63 \\
+					Validation-weighted  & 30.21 & 1.368 & 15.34 \\
+					Inverse-entropy      & 30.47 & 1.418 & 16.39 \\
+					Logit standardisation & 30.06 & 1.580 & 34.57 \\
+					Decoupled KD & \hl{29.98} & \hl{1.254} & \hl{13.30} \\
+					SWA-trained KD & 30.04 & 1.398 & 15.91 \\
+					\bottomrule
+				\end{tabular}
+
+				\tabnote{ResNet-20 student, DenseNet-40 ensemble teacher ($T=4$).}
+			\end{column}
+			\begin{column}{0.41\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item Decoupled KD: $0.17$--$0.18$ points better, with the best calibration.
+					\item Logit standardisation: $-0.09$ error but ECE 34.57\% --- it deletes the confidence signal.
+					\item Validation weighting is a tie ($+0.06$).
+					\item SWA teacher: best one-model (24.79\%) but no output ensemble.
+					\item On-the-fly uniform still wins overall: \hl{29.45}.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	% =================================================================
+	\section{Efficiency and conclusion}
+	% =================================================================
+
+	\begin{frame}{Accuracy versus cost: three deployment points}
+		\begin{columns}[T]
+			\begin{column}{0.58\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
+			\end{column}
+			\begin{column}{0.39\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item Students keep the deployed model: $-4.29$ (ResNet-20), $-4.34$ (MobileNetV2).
+					\item Ensembles buy accuracy with $m$ passes: 6-snapshot 22.53\% costs $\approx$30\,ms/image at batch 1 versus 1.97\,ms for ResNet-20.
+					\item DenseNet-100 alone already costs 164\,ms per batch of 64 --- about $80\times$ the student.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Conclusions}
+		\small
+		\begin{itemize}\tightlist
+			\item \hl{Reproduced:} the published ordering survives on three teachers; residual ensemble gaps 0.60, $-0.87$, 1.52 points.
+			\item \hl{Explained:} the gain is competent disagreement plus calibration (ECE 14.27 $\rightarrow$ 2.84), not basin separation (84\% $\rightarrow$ 26--35\% after BN).
+			\item \hl{Distilled:} $-4.29$ and $-4.34$ points at equal inference cost; but a more accurate teacher is a worse teacher (29.45 vs 30.97).
+			\item \hl{Modified:} decoupled KD is the best cached objective; nothing beats keeping teacher and student on the same augmented batch (29.45).
+			\item \hl{Limits:} one split, single seed for most rows, compute-limited DenseNet-100, one GPU.
+		\end{itemize}
+
+		\vspace{3pt}
+		\footnotesize
+		Future work: multi-seed repeats, calibration-aware KD, and snapshots combined with pruning or quantisation.
+	\end{frame}
+
+	% =================================================================
+	% THANK YOU  (theme-drawn end slide)
+	% =================================================================
+	\hustthankyou
+
+	% =================================================================
+	% BACKUP SLIDES
+	% =================================================================
+	\appendix
+	\useStyleLogoOnly
+
+	\begin{frame}{Backup: training-budget sweep}
+		\begin{columns}[T]
+			\begin{column}{0.50\textwidth}
+				\centering
+				\includegraphics[width=\textwidth]{figures/fig_budget.pdf}
+			\end{column}
+			\begin{column}{0.47\textwidth}
+				\scriptsize
+				\setlength{\tabcolsep}{4pt}
+				\renewcommand{\arraystretch}{1.12}
+				\begin{tabular}{@{}rrr@{}}
+					\toprule
+					$B$ & Snapshot & Single-cycle \\
+					\midrule
+					60  & 28.18 & 34.41 \\
+					120 & 25.50 & 26.80 \\
+					180 & 25.25 & 24.40 \\
+					240 & 24.79 & 23.23 \\
+					300 & 24.16 & 23.61 \\
+					\bottomrule
+				\end{tabular}
+
+				\vspace{3pt}
+				\raggedright
+				The sweep compares $\alpha_0=0.1$ snapshots with $\alpha_0=0.2$
+				single-cycle runs; at matched $\alpha_0=0.2$ and $B=300$ the snapshot
+				ensemble wins (22.53 vs 23.61), so the crossover is a restart-rate
+				artefact, not a schedule effect.
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Backup: full reproduction matrix}
+		\centering
+		\scriptsize
+		\setlength{\tabcolsep}{4pt}
+		\renewcommand{\arraystretch}{1.12}
+		\begin{tabular}{@{}llccccl@{}}
+			\toprule
+			Model & Method & Published & Ours & $\Delta$ (pp) & Budget & Params \\
+			\midrule
+			DenseNet-40 & Single model & 24.42 & 26.19 & $+1.77$ & 300 & 1.10M \\
+			DenseNet-40 & NoCycle ensemble & 24.63 & 25.28 & $+0.65$ & 300 & 1.10M \\
+			DenseNet-40 & SingleCycle ensemble & 22.51 & 23.61 & $+1.10$ & 300 & 1.10M \\
+			DenseNet-40 & Snapshot ($\alpha_0=0.1$) & 23.34 & 24.16 & $+0.82$ & 300 & 1.10M \\
+			DenseNet-40 & Snapshot ($\alpha_0=0.2$) & 21.93 & 22.53 & $+0.60$ & 300 & 1.10M \\
+			Wide-ResNet-32-4 & Single model & 23.55 & 23.24 & $-0.31$ & 200 & 7.42M \\
+			Wide-ResNet-32-4 & NoCycle ensemble & 22.81 & 22.52 & $-0.29$ & 200 & 7.42M \\
+			Wide-ResNet-32-4 & SingleCycle ensemble & 21.38 & 21.50 & $+0.12$ & 200 & 7.42M \\
+			Wide-ResNet-32-4 & Snapshot ($\alpha_0=0.1$) & 21.26 & 21.27 & $+0.01$ & 200 & 7.42M \\
+			Wide-ResNet-32-4 & Snapshot ($\alpha_0=0.2$) & 21.56 & 20.69 & $-0.87$ & 200 & 7.42M \\
+			DenseNet-100 & Snapshot ($\alpha_0=0.1$) & 17.41 & 18.93 & $+1.52$ & 150 & 28.28M \\
+			\bottomrule
+		\end{tabular}
+
+		\vspace{3pt}
+		\tabnote{Test error (\%); DenseNet-100 uses batch size 32, $M=5$ (compute-limited).}
+	\end{frame}
+
+	\begin{frame}{Backup: target delivery and KD hyperparameters}
+		\begin{columns}[T]
+			\begin{column}{0.47\textwidth}
+				\scriptsize
+				\setlength{\tabcolsep}{4pt}
+				\renewcommand{\arraystretch}{1.1}
+				\begin{tabular}{@{}lrrr@{}}
+					\toprule
+					$T$ (WRN $\rightarrow$ RN-20) & Error & NLL & ECE \\
+					\midrule
+					1  & 33.88 & 1.476 & 16.02 \\
+					2  & 32.53 & 1.799 & 20.08 \\
+					4  & 31.17 & 1.582 & 18.28 \\
+					8  & 29.89 & 1.429 & 16.57 \\
+					16 & 29.89 & 1.312 & 14.83 \\
+					\bottomrule
+				\end{tabular}
+
+				\vspace{5pt}
+				{\scriptsize\textbf{$\gamma$ sweep} ($T=4$): 31.43 (0.1), 30.51 (0.3), 30.81 (0.5), 30.96 (0.7), 31.17 (0.9)}
+			\end{column}
+			\begin{column}{0.50\textwidth}
+				\footnotesize
+				\begin{itemize}\tightlist
+					\item \textbf{On-the-fly:} the teacher scores the student's own augmented mini-batch.
+					\item \textbf{Cached:} per-member logits precomputed on the clean training set, reused for every rule and temperature.
+					\item The cache costs 0.70 points (30.15 vs 29.45 on an identical student and teacher), so cached and on-the-fly rows are never compared implicitly.
+					\item Validation selects $T=8$ / $\gamma=0.5$; the best test error sits at $\gamma=0.3$, a validation--test tension we report rather than hide.
+				\end{itemize}
+			\end{column}
+		\end{columns}
+	\end{frame}
+
+	\begin{frame}{Backup: measured efficiency}
+		\centering
+		\scriptsize
+		\setlength{\tabcolsep}{5pt}
+		\renewcommand{\arraystretch}{1.15}
+		\begin{tabular}{@{}lrrrrr@{}}
+			\toprule
+			Model & Params (M) & MACs (G) & Latency b1 (ms) & Latency b64 (ms) & Peak VRAM (MB) \\
+			\midrule
+			DenseNet-40 & 1.10 & 0.28 & 5.01 & 10.20 & 40 \\
+			Wide-ResNet-32-4 & 7.42 & 1.07 & 3.96 & 8.44 & 48 \\
+			DenseNet-100 & 28.28 & 7.27 & 11.73 & 164.09 & 352 \\
+			CIFAR ResNet-20 & 0.28 & 0.04 & 1.97 & 2.03 & 11 \\
+			CIFAR MobileNetV2 & 2.35 & 0.02 & 4.34 & 4.53 & 24 \\
+			\bottomrule
+		\end{tabular}
+
+		\vspace{4pt}
+		\raggedright\footnotesize
+		\begin{itemize}\tightlist
+			\item RTX 4060 Laptop, bf16 autocast, 20 warm-up iterations, 500 timed runs at batch 1 and 200 at batch 64.
+			\item MACs are reported and $\mathrm{FLOPs}=2\times\mathrm{MACs}$; latency is environment-specific, so only ratios within one session are interpreted.
+			\item Parameter reduction: $1.10\mathrm{M}\rightarrow0.28\mathrm{M}$ (3.9$\times$) from DenseNet-40, $28.28\mathrm{M}\rightarrow0.28\mathrm{M}$ (101$\times$) from DenseNet-100.
+		\end{itemize}
+	\end{frame}
+
+\end{document}

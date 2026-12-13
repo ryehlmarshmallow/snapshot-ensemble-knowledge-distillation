@@ -1,0 +1,56 @@
+{
+  "p1_dn40_single_s300": {
+    "test_top1": 73.81,
+    "test_top5": 92.52,
+    "test_error": 26.19,
+    "test_nll": 1.3069646375989517,
+    "test_ece": 14.26609445870232,
+    "mean_confidence": 88.07193869535196,
+    "mean_entropy": 0.35010938197523284,
+    "val_top1": 73.06,
+    "epoch": 300
+  },
+  "p1_dn40_snap_a02_s300": {
+    "test_top1": 77.47,
+    "test_top5": 94.1,
+    "test_error": 22.53,
+    "test_nll": 0.862070888166562,
+    "test_ece": 2.835435741175305,
+    "mean_confidence": 80.28789677635459,
+    "mean_entropy": 0.5843267665060374,
+    "m": 6
+  },
+  "p2_rn20_scratch": {
+    "test_top1": 66.26,
+    "test_top5": 89.45,
+    "test_error": 33.739999999999995,
+    "test_nll": 1.4809667066832024,
+    "test_ece": 15.46570226112828,
+    "mean_confidence": 81.72375802454394,
+    "mean_entropy": 0.5475843753927339,
+    "val_top1": 66.3,
+    "epoch": 200
+  },
+  "p2_rn20_kd_dn40": {
+    "test_top1": 70.02,
+    "test_top5": 91.25,
+    "test_error": 29.98,
+    "test_nll": 1.4921327751407603,
+    "test_ece": 16.55605764603557,
+    "mean_confidence": 86.57605764603557,
+    "mean_entropy": 0.39087127582441056,
+    "val_top1": 69.72,
+    "epoch": 200
+  },
+  "p2_rn20_snapkd_dn40": {
+    "test_top1": 70.55,
+    "test_top5": 92.49000000000001,
+    "test_error": 29.45,
+    "test_nll": 1.2377147181062187,
+    "test_ece": 13.92537547229874,
+    "mean_confidence": 84.47537547229874,
+    "mean_entropy": 0.45765630884815345,
+    "val_top1": 71.03999999999999,
+    "epoch": 200
+  }
+}

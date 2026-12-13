@@ -1,0 +1,1827 @@
+% =====================================================================
+%  Snapshot Ensembles + Knowledge Distillation on CIFAR-100
+%  Final project report; all quantitative results are generated from results/.
+%
+%  Compile with:
+%      latexmk -pdf -interaction=nonstopmode report.tex
+%
+%  Important: every quantitative experimental result must be filled from
+%  results/runs/<run_id>/ and never typed by hand from memory.
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T5,T1]{fontenc} % T5 loaded for Vietnamese names; T1 (last) stays default
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}        % native vector glyphs for both T1 and T5
+
+%% Scoped Vietnamese: only the argument of \vn is typeset with T5, so the
+%% rest of the report stays 100% English (Figure, Table, Contents, ...).
+\newcommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\graphicspath{{figures/}{../results/figures/}}
+
+% Compact float and table spacing so that the skeleton stays close to the
+% length of the final report.
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+
+% Keep floats closer to the text that discusses them: allow pages to carry
+% more than one float, let text share the page, and forbid the near-empty
+% float-only pages that a 50% \floatpagefraction produces.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% ---------------------------------------------------------------------
+% Notation
+% ---------------------------------------------------------------------
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\Mod}{\operatorname{mod}}
+\newcommand{\Ens}{\mathrm{Ens}}
+\newcommand{\DenseNet}{\textsc{DenseNet}}
+\newcommand{\WideResNet}{\textsc{Wide-ResNet}}
+\newcommand{\ResNet}{\textsc{ResNet}}
+\newcommand{\MobileNet}{\textsc{MobileNetV2}}
+
+\title{Snapshot Ensembles \& Knowledge Distillation:\\
+From Cyclic Minima to Compact Students on CIFAR-100}
+
+\author{%
+  \vn{Đào Minh Tâm} -- 202400115 \and
+  \vn{Đặng Xuân Bách} -- 202516664
+}
+\date{Introduction to Deep Learning --- Final Project\\
+Hanoi University of Science and Technology\\ \today}
+
+\begin{document}
+
+% =====================================================================
+% Title page
+% =====================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+
+{\LARGE\bfseries Snapshot Ensembles \& Knowledge Distillation\par}
+\vspace{0.45cm}
+{\Large\bfseries From Cyclic Minima to Compact Students on CIFAR-100\par}
+
+\vspace{1.2cm}
+{\large Final Project Report\par}
+\vspace{0.3cm}
+{\large Introduction to Deep Learning\par}
+\vspace{0.2cm}
+{\large Hanoi University of Science and Technology\par}
+
+\vspace{1.6cm}
+{\large\bfseries Group 21\par}
+\vspace{0.5cm}
+\begin{tabular}{c}
+  \vn{Đào Minh Tâm} -- 202400115 \\[0.45em]
+  \vn{Đặng Xuân Bách} -- 202516664
+\end{tabular}
+
+\vspace{1.2cm}
+{\large \today\par}
+
+\vfill
+\end{titlepage}
+
+% The abstract is placed on its own page so that the title page fits on one
+% page.  The article class's titlepage environment resets the page counter to
+% 1, so advance it explicitly: title 1 (unnumbered), abstract 2, contents 3.
+\setcounter{page}{2}
+\thispagestyle{plain}
+\begin{abstract}
+\noindent
+Deep networks are often deployed as ensembles because independent models make
+complementary errors, but ensembles multiply training and inference cost.
+Snapshot Ensembling removes the training multiplier by collecting models at
+the ends of cyclic cosine annealing cycles; Knowledge Distillation (KD)
+removes the inference multiplier by compressing an ensemble into one student.
+We study the composition on CIFAR-100 (100 fine classes, 20 superclasses)
+under a fixed 45k/5k/10k split and a validation-based protocol. We reproduce
+the published snapshot ordering on two teacher architectures: DenseNet-40
+reaches 26.19\% single-model and 22.53\% six-snapshot error (published 24.42\%
+and 21.93\%), and Wide-ResNet-32-4 reaches 23.24\% and 20.69\% (published
+23.55\% and 21.56\%). The ensemble gain is accompanied by prediction
+diversity (mean pairwise correlation 0.892, disagreement 21.4\%, oracle
+86.90\%), lower NLL and ECE (1.307$\to$0.862 and 14.27\%$\to$2.84\%), and a
+larger relative reduction of inter-superclass than intra-superclass errors.
+Parameter-space interpolation barriers largely disappear after BatchNorm
+recomputation, identifying a methodological artefact in the usual barrier
+plot. For compact students, single-teacher KD improves ResNet-20 from 33.74\%
+to 29.98\% and MobileNetV2 from 31.30\% to 26.96\%; snapshot-ensemble KD
+further improves ResNet-20 to 29.45\% with better calibration, but a more
+accurate Wide-ResNet teacher is consistently worse for both students, and a
+cached-target MobileNetV2 ensemble student is worse in accuracy despite better
+calibration. The low-data gain of snapshot KD grows monotonically from 4.29
+points at 100\% of the data to 11.52 points at 25\% and 16.13 points at 10\%.
+Ablations locate the optimum at six to eight cycles, $\alpha_0=0.2$, and a
+budget above 180 epochs. In the budget sweep, snapshot ensembles at
+$\alpha_0=0.1$ beat single-cycle ensembles at small budgets but lose at large
+ones; because that sweep compares $\alpha_0=0.1$ snapshots with $\alpha_0=0.2$
+single-cycle runs, the apparent crossover is partly a restart-rate confound.
+At $B=300$ with matched $\alpha_0=0.2$ the snapshot ensemble is better
+(22.53\% versus 23.61\%). Among the cached-target modifications, decoupled KD
+is the best student objective (29.97\% error, ECE 13.30--15.01\%);
+validation-weighted aggregation (30.21\%) is essentially tied with the cached
+uniform baseline (30.15\%) and does not beat logit standardisation (30.06\%),
+while the on-the-fly uniform baseline remains the strongest ResNet-20 run
+(29.45\%). SWA gives the best one-model teacher (24.79\%) but is not a
+replacement for the output ensemble (22.53\%). A compute-limited DenseNet-100
+run reaches 18.93\% five-snapshot error, the strongest teacher in the study,
+yet its ResNet-20 snapshot-KD student (30.97\%) is worse than the DenseNet-40
+snapshot-KD student (29.45\%), and its MobileNetV2 single-KD student (29.48\%)
+is worse than the DenseNet-40 single-KD student (26.96\%), the clearest
+capacity-gap evidence. A small number of cross-protocol controls are reported
+as compute-limited evidence. Every number is generated from logged artifacts
+in \texttt{results/runs/}.
+\end{abstract}
+
+\vspace{0.8cm}
+\noindent\textbf{Keywords:} snapshot ensembles, knowledge distillation,
+CIFAR-100, model compression, calibration, cyclic learning rates.
+
+\clearpage
+
+\tableofcontents
+\clearpage
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Convolutional networks have become the default representation learners for
+image classification, and their accuracy has improved through deeper and wider
+architectures rather than through a single canonical model
+\citep{he2016resnet,huang2017densenet,zagoruyko2016wrn}. A parallel and
+orthogonal source of accuracy is model averaging: an ensemble of independently
+trained networks usually generalises better than any of its members because
+the members make different mistakes \citep{caruana2004ensemble}. The price of
+this reliability is paid twice. Training $M$ models costs roughly $M$ times as
+much optimisation, and inference costs $M$ forward passes, which is often
+prohibitive for deployment on edge devices or under tight latency budgets.
+
+Snapshot Ensembling addresses the training side of this accounting
+\citep{huang2017snapshot}. Instead of restarting from a random initialisation,
+the optimiser follows $M$ cyclic cosine annealing cycles inside one training
+run, and the parameters at the end of each cycle are stored as a snapshot. The
+total number of optimisation iterations is the same as for a single model, so
+the ensemble is obtained ``for free'' in training cost. The method works
+because a high restart learning rate ejects the parameters from the basin of
+the previous solution, while the annealing phase drives the model into a new,
+accurate local minimum. The resulting snapshots are individually competent
+and, crucially, not perfectly correlated in their predictions.
+
+Knowledge Distillation addresses the inference side
+\citep{hinton2015distilling}. A large model, or an ensemble of models, provides
+temperature-softened class probabilities that carry more information than a
+one-hot label: the relative probabilities of incorrect classes encode
+similarity relations learned from data, often called dark knowledge. A compact
+student is trained to match these soft targets, and in the original work this
+transfers much of the ensemble's generalisation advantage to a single network.
+The two techniques are therefore natural complements: Snapshot Ensembling
+produces a strong teacher at single-model training cost, and KD turns that
+teacher into a student with single-model inference cost.
+
+The combination is attractive, but a careful empirical account is subtle. A
+snapshot ensemble is not a set of independent models: its members share an
+optimisation trajectory, may be unequally strong, and can have different
+logit scales. The ensemble may therefore improve accuracy while leaving
+calibration unchanged, and distilling from it may be harder than distilling
+from a single well-trained teacher when the student has far less capacity. On
+CIFAR-100 these issues are visible: 100 fine classes with only 500 training
+images per class, and 20 coarse superclasses that separate fine-grained
+confusion from cross-category confusion. A reproduction that reports only a
+final error rate would miss the structure that explains when the method
+works.
+
+This report is organised around four research questions.
+\begin{enumerate}
+  \item[\textbf{RQ1}] Under a fixed training budget, a stratified
+  45k/5k train--validation split, and an untouched 10k test split, can we
+  reproduce the CIFAR-100 error rates reported by \citet{huang2017snapshot}
+  for DenseNet-40, Wide-ResNet-32-4, and DenseNet-100, and how large is the
+  residual gap?
+  \item[\textbf{RQ2}] Is the snapshot-ensemble gain explained by
+  prediction-level diversity, parameter-space separation, improved
+  calibration, or a reduction in specific error types such as
+  intra-superclass confusion? Where does the method fail?
+  \item[\textbf{RQ3}] Do snapshot-ensemble soft targets yield compact
+  ResNet-20 and CIFAR-MobileNetV2 students that outperform hard-label training
+  and single-teacher KD, and does the answer depend on the teacher's capacity?
+  \item[\textbf{RQ4}] Can snapshot-aware target aggregation, per-snapshot logit
+  standardization combined with decoupled KD, or weight-space averaging with
+  stochastic weight averaging (SWA) improve the accuracy--efficiency frontier
+  relative to the reproduced pipeline?
+\end{enumerate}
+
+The contributions are fourfold. First, we provide a controlled reproduction
+with baselines that separate cyclic restarts from ensembling: a step-decay
+single model, a no-cycle snapshot ensemble, a single-cycle ensemble, and
+snapshot ensembles at two restart rates. Second, we link ensemble accuracy to
+ensemble-size scaling, parameter-space interpolation (with and without
+BatchNorm recomputation), prediction diversity, calibration, and an
+intra-/inter-superclass error decomposition. Third, we evaluate a
+$3\times2\times3$ teacher--student KD matrix plus a low-data regularisation
+check. Fourth, we test snapshot-aware aggregation, logit standardization with
+decoupled KD, and SWA as a one-model alternative.
+
+% =====================================================================
+\section{Theoretical Foundations}
+\label{sec:theory}
+
+\subsection{Snapshot Ensembling}
+\label{sec:theory-snapshot}
+
+Let $f_{\theta}$ be a classifier with parameters $\theta$, let
+$\mathcal{D}=\{(x_n,y_n)\}_{n=1}^{N}$ be a training set, and let
+$\ell$ be the cross-entropy loss. Mini-batch stochastic gradient descent
+(SGD) updates $\theta$ with a learning rate $\alpha(t)$ that acts as an
+effective temperature: large steps explore the loss landscape and escape sharp
+basins, while small steps descend into a nearby minimum
+\citep{keskar2017largebatch}. A standard schedule spends most of its budget at
+a large rate and then decays once or twice, producing a single final model.
+Snapshot Ensembling instead divides the $T$ total iterations into $M$ cycles
+and repeatedly performs this explore--descend pattern.
+
+Formally, the learning rate is a function of the iteration index $t$ and of
+the position inside the current cycle,
+\begin{equation}
+  \alpha(t) = f\!\left(\Mod\!\left(t-1,\left\lceil T/M\right\rceil\right)\right),
+  \label{eq:cyclic-general}
+\end{equation}
+where $f$ is a monotonically decreasing function on a cycle and the modulo
+operation restarts it. \citet{huang2017snapshot} instantiate $f$ with the
+shifted cosine of \citet{loshchilov2017sgdr}:
+\begin{equation}
+  \alpha(t) =
+  \frac{\alpha_0}{2}
+  \left[
+    \cos\!\left(
+      \frac{\pi\,\Mod\!\left(t-1,\left\lceil T/M\right\rceil\right)}
+           {\left\lceil T/M\right\rceil}
+    \right) + 1
+  \right],
+  \label{eq:cyclic-cosine}
+\end{equation}
+so that the rate anneals from $\alpha_0$ at the start of a cycle to
+approximately zero at its end. In our implementation the schedule is indexed
+by the global mini-batch iteration, not by the epoch, because short cycles
+converge more reliably when the rate is updated every step
+\citep{huang2017snapshot}. Figure~\ref{fig:concept} contrasts the two
+optimisation geometries schematically.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{fig1_concept.pdf}
+\caption{Conceptual illustration (synthetic surface, not experimental data)
+of the two optimisation geometries. A standard schedule converges to one
+minimum; a cyclic schedule is repeatedly ejected and converges to several
+distinct minima, each of which defines a snapshot.}
+\label{fig:concept}
+\end{figure}
+
+At the end of cycle $c\in\{1,\dots,M\}$ the parameters
+$\hat{\theta}_c$ are stored, giving the snapshot set
+\begin{equation}
+  \mathcal{S} = \{\hat{\theta}_1,\dots,\hat{\theta}_M\}.
+  \label{eq:snapshot-set}
+\end{equation}
+Each snapshot defines a predictive distribution
+$h_i(x)=\softmax\!\left(f_{\hat{\theta}_i}(x)\right)$. At test time the
+ensemble averages the last $m\le M$ snapshots,
+\begin{equation}
+  h_{\Ens}(x;m) = \frac{1}{m}\sum_{j=0}^{m-1} h_{M-j}(x),
+  \label{eq:ensemble}
+\end{equation}
+because later snapshots have received more cumulative optimisation and are
+usually stronger. Averaging the last $m$ models, rather than all $M$, allows
+the ensemble size to be chosen at inference time as a function of the
+available compute. For comparison with the original figures we also evaluate
+the cumulative variant that adds snapshots from the first cycle onward.
+
+The rationale for averaging is the ambiguity decomposition of ensemble error.
+For squared loss and $m$ predictors with average prediction
+$\bar{h}(x)=m^{-1}\sum_i h_i(x)$, the identity
+\begin{equation}
+  \mathbb{E}_{x,y}\!\left[\left(\bar{h}(x)-y\right)^2\right]
+  =
+  \underbrace{\frac{1}{m}\sum_{i=1}^{m}
+    \mathbb{E}_{x,y}\!\left[\left(h_i(x)-y\right)^2\right]}_{\text{average
+    individual error}}
+  -
+  \underbrace{\frac{1}{m}\sum_{i=1}^{m}
+    \mathbb{E}_{x}\!\left[\left(h_i(x)-\bar{h}(x)\right)^2\right]}_{\text{ambiguity}}
+  \label{eq:ambiguity}
+\end{equation}
+shows that the ensemble is never worse than the average member and that the
+gain is exactly the disagreement among members. Classification loss does not
+admit this exact decomposition, but the intuition carries over: the ensemble
+can only help if competent members disagree. A no-cycle schedule tends to save
+checkpoints from the same basin, whose errors overlap; a cyclic schedule forces
+the optimiser into a different basin, increasing ambiguity while keeping
+individual errors low. Training costs $T$ iterations, exactly as for a single
+model, whereas inference costs $m$ forward passes.
+
+\subsection{Knowledge Distillation}
+\label{sec:theory-kd}
+
+A trained teacher maps an input $x$ to logits $z(x)\in\mathbb{R}^{C}$ and
+probabilities $\softmax(z(x))$. A temperature $T>0$ softens the distribution:
+\begin{equation}
+  p_i^{(T)}(x) =
+  \frac{\exp\!\left(z_i(x)/T\right)}
+       {\sum_{j=1}^{C}\exp\!\left(z_j(x)/T\right)},
+  \qquad i=1,\dots,C.
+  \label{eq:temp-softmax}
+\end{equation}
+At $T=1$ this is the ordinary softmax; as $T\to\infty$ it approaches the
+uniform distribution, and at intermediate temperatures it exposes the relative
+probabilities of incorrect classes. Those ratios are the dark knowledge that
+a one-hot label cannot express: an image of a bicycle may be assigned a small
+probability to a motorcycle and a much smaller probability to a mushroom, and
+the ordering of those small probabilities is a learned similarity statement
+\citep{hinton2015distilling}.
+
+Given a student with logits $z_s(x)$, a teacher distribution $p_t^{(T)}(x)$,
+and the true label $y$, the standard KD objective combines hard-label
+cross-entropy with a temperature-scaled divergence:
+\begin{equation}
+  \mathcal{L}_{\mathrm{KD}}
+  =
+  (1-\gamma)\,\CE\!\left(y,\softmax(z_s)\right)
+  +
+  \gamma\,T^{2}\,
+  \KL\!\left(
+    p_t^{(T)}(x)\,\middle\|\,\softmax\!\left(z_s/T\right)
+  \right),
+  \label{eq:kd-loss}
+\end{equation}
+where $\gamma\in[0,1]$ balances the two terms. (The original formulation uses
+the cross-entropy with soft targets; it differs from the KL form only by the
+constant entropy of the teacher, so the two are equivalent for optimisation.)
+The factor $T^{2}$ is not cosmetic: it compensates the temperature scaling of
+the soft-target gradient. For a single example, the derivative of the unscaled
+KL term with respect to a student logit is
+\begin{equation}
+  \frac{\partial}{\partial z_{s,i}}
+  \KL\!\left(p_t^{(T)}\,\middle\|\,\softmax(z_s/T)\right)
+  =
+  \frac{1}{T}\left(\softmax(z_s/T)_i - p_{t,i}^{(T)}\right).
+  \label{eq:kd-grad}
+\end{equation}
+The $1/T$ prefactor is not the whole story, because the probability difference
+itself vanishes with temperature. At high $T$ both distributions approach the
+uniform distribution $1/C$, and a first-order expansion in the centred logits
+$\tilde z_{s,i}=z_{s,i}-\bar z_s$ (with $\bar z_s=C^{-1}\sum_c z_{s,c}$ and
+likewise for the teacher) gives
+\[
+  \softmax(z_s/T)_i - p_{t,i}^{(T)}
+  \approx
+  \frac{1}{CT}\left(\tilde z_{s,i}-\tilde z_{t,i}\right),
+\]
+so the difference is itself $O(1/T)$. Substituting this expansion into
+Equation~\eqref{eq:kd-grad} shows that the unscaled KL gradient scales as
+$1/T^{2}$, and that multiplying the KL term by $T^{2}$ leaves a soft-target
+gradient of order $1/C$ times the logit difference---the same $O(1)$ scale as
+the hard-label cross-entropy gradient. The two terms therefore keep their
+relative weight as $T$ changes. Without the $T^{2}$ correction, raising the
+temperature would silently shrink the soft term by $1/T^{2}$ and would tune the
+objective rather than only its softness.
+
+In the high-temperature limit, after centring each example's logits to zero
+mean, the gradient of the \emph{unscaled} KL term and of the $T^{2}$-scaled
+soft term used in Equation~\eqref{eq:kd-loss} reduce to
+\begin{equation}
+  \begin{aligned}
+  \frac{\partial}{\partial z_{s,i}}
+  \KL\!\left(p_t^{(T)}\,\middle\|\,\softmax(z_s/T)\right)
+  &\approx
+  \frac{1}{CT^{2}}\left(z_{s,i}-z_{t,i}\right),\\[2pt]
+  T^{2}\,
+  \frac{\partial}{\partial z_{s,i}}
+  \KL\!\left(p_t^{(T)}\,\middle\|\,\softmax(z_s/T)\right)
+  &\approx
+  \frac{1}{C}\left(z_{s,i}-z_{t,i}\right),
+  \end{aligned}
+  \label{eq:high-temp}
+\end{equation}
+so distillation approximates logit matching \citep{hinton2015distilling}. At
+lower temperatures the objective ignores very negative logits, which helps
+when a small student cannot represent the teacher's tail; this is why $T$ is
+treated as a hyperparameter in Section~\ref{sec:ablations}.
+
+When the teacher is an ensemble, its target is the average of the member
+distributions,
+\begin{equation}
+  p_t^{(T)}(x) = \frac{1}{m}\sum_{i=1}^{m}
+  \softmax\!\left(z_i(x)/T\right),
+  \label{eq:teacher-ensemble}
+\end{equation}
+the same output-space rule used by the snapshot ensemble. Soft targets
+regularise the student because they carry variance-reduced information about
+many classes; \citet{hinton2015distilling} demonstrated this with a speech
+model trained on 3\% of the data, and we include a smaller CIFAR-100 analogue
+in Section~\ref{sec:method}.
+
+\subsection{Composition and Cost Model}
+\label{sec:theory-composition}
+
+The pipeline has three stages: a snapshot ensemble is trained for $B$ epochs
+with $M$ cycles; the frozen ensemble supplies $p_t^{(T)}(x)$ on augmented
+training batches; and a compact student is trained for $B_s$ epochs with
+Equation~\eqref{eq:kd-loss} and deployed alone. Training costs $B+B_s$ epochs
+(amortised over deployments), while inference costs one forward pass rather
+than $m$. SWA averages parameters along a learning-rate tail and also yields a
+single model \citep{izmailov2018swa}; it is included as a one-model baseline in
+Section~\ref{sec:modifications}.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+Ensembles have a long history as a variance-reduction device, and ensemble
+selection remains a strong baseline \citep{caruana2004ensemble}. Because
+explicit ensembles are expensive, cheap alternatives construct implicit
+ensembles: dropout averages an exponential number of subnetworks
+\citep{srivastava2014dropout}, stochastic depth removes residual blocks
+\citep{huang2016stochasticdepth}, and snapshot ensembles exploit the
+optimisation trajectory \citep{huang2017snapshot}. These methods are
+compatible with one another.
+
+SGDR introduced cosine annealing with warm restarts and showed that a cycle
+can produce a competitive model in a fraction of a long schedule
+\citep{loshchilov2017sgdr}. Snapshot Ensembling instead extracts several models
+from one trajectory and averages them. SWA averages the weights visited along a
+learning-rate tail and recomputes BatchNorm statistics
+\citep{izmailov2018swa}; output-space averaging can combine distinct basins,
+whereas weight-space averaging assumes one sufficiently flat region.
+
+Knowledge distillation descends from model compression:
+\citet{bucilua2006model} transferred an ensemble's function to a smaller
+model, and \citet{hinton2015distilling} generalised the idea with softened
+targets and the $T^{2}$ correction. FitNets added intermediate hidden-layer
+matching \citep{romero2015fitnets}, and decoupled KD separates target-class
+from non-target-class transfer \citep{zhao2022dkd}. Label smoothing and
+calibration studies show that soft targets change the confidence structure of
+the learned function in ways that are not monotone
+\citep{muller2019labelsmoothing,guo2017calibration}; an ensemble may therefore
+improve accuracy while leaving ECE unchanged or worse.
+
+The CIFAR-100 experiments in \citet{huang2017snapshot} use ResNet
+\citep{he2016resnet}, Wide-ResNet \citep{zagoruyko2016wrn}, and DenseNet
+\citep{huang2017densenet}. MobileNetV2 \citep{sandler2018mobilenetv2} adds a
+different inductive bias through inverted residuals, and a $32\times32$ stem
+adaptation makes it a realistic lightweight student. Our contribution is not a
+new architecture or loss, but a controlled study of the composition of two
+established techniques, including diagnostics that reproduction papers usually
+omit.
+
+% =====================================================================
+\section{Experimental Methodology}
+\label{sec:method}
+
+\subsection{Dataset, Splits, and Preprocessing}
+\label{sec:method-data}
+
+We use CIFAR-100 \citep{krizhevsky2009cifar}, which contains 50{,}000 training
+images and 10{,}000 test images at $32\times32$ RGB resolution. The 100 fine
+classes are grouped into 20 coarse superclasses with five fine classes each.
+The coarse labels are used only for the failure analysis in
+Section~\ref{sec:diversity}; all training objectives are defined over the 100
+fine classes.
+
+The original paper trains on all 50{,}000 images. We instead use a single
+stratified 45{,}000/5{,}000 train--validation split with a fixed seed. The
+45{,}000 images are used for optimisation; the 5{,}000 validation images are
+used for model selection, validation-weighted aggregation, and diagnostics
+that must not touch the test set. The 10{,}000 test images are never used for
+training, early stopping, or hyperparameter selection. This deviation is
+required by the weighted aggregation comparisons and means that our absolute
+error rates may be slightly higher than the published numbers; all methods in
+a comparison use the same split, so internal comparisons remain fair.
+
+Training images are zero-padded by four pixels on each side, randomly cropped
+to $32\times32$, and horizontally flipped with probability $0.5$. Both splits
+are normalised with the CIFAR-100 channel means
+$(0.5071,0.4867,0.4408)$ and standard deviations
+$(0.2675,0.2565,0.2761)$. Test images receive only normalisation. This is the
+standard CIFAR augmentation scheme used by \citet{huang2017snapshot}, and no
+additional augmentation (cutout, mixup, autoaugment) is applied, so that the
+comparison isolates the training-schedule and distillation variables.
+
+\subsection{Architectures}
+\label{sec:method-architectures}
+
+All networks use a $3\times3$, stride-1 stem and no initial max-pooling, which
+preserves the $32\times32$ spatial resolution at the input. We study five
+architectures, summarised in Table~\ref{tab:architectures}.
+
+\begin{table}[htbp]
+\centering
+\caption{Architectures used in the study. Parameter counts are read from the
+run metadata. Hardware-independent cost (MACs; $\text{FLOPs}=2\times\text{MACs}$)
+and measured latency are deferred to the efficiency table
+(Table~\ref{tab:cost}).}
+\label{tab:architectures}
+\footnotesize
+\input{tables/architectures}
+\end{table}
+
+\paragraph{DenseNets.}
+DenseNet-40 uses $L=40$, $k=12$, no bottleneck, and compression $1.0$;
+DenseNet-100 uses $L=100$, $k=24$, no bottleneck, and compression $1.0$. Both
+use pre-activation BatchNorm--ReLU--Conv($3\times3$) dense layers, transition
+layers with $1\times1$ convolution and $2\times2$ average pooling, a single
+$3\times3$ stem, and no max-pool. DenseNet-40 is the ablation workhorse;
+DenseNet-100 is the flagship teacher.  At batch size 64 its peak activation
+memory exceeds the 8\,GB device even in bfloat16, so it is trained at batch
+size 32 without gradient checkpointing (which is roughly 3.5 times slower) and
+with a reduced 150-epoch budget and restart rate $\alpha_0=0.1$, chosen to
+match the noise scale of the paper's $0.2$ at batch size 64; the corresponding
+results are labelled compute-limited in every table and figure.  Its
+single-teacher proxy is the final snapshot of this cyclic run, because a
+separate standard-schedule DenseNet-100 could not be trained within the GPU
+budget.
+
+\paragraph{Wide-ResNet-32-4.}
+A 32-layer residual network with widen factor 4 (five basic blocks per stage,
+feature widths scaled by four) and a stride-1 $3\times3$ stem. It is the
+middle-capacity teacher and the primary teacher for the KD ablations.
+
+\paragraph{Compact students.}
+CIFAR ResNet-20 has depth 20, three stages of widths 16/32/64, and three basic
+blocks per stage with $1\times1$ shortcuts when shapes change. CIFAR
+MobileNetV2 replaces the stride-2 ImageNet stem with a stride-1 convolution
+and adjusts early downsampling so that $32\times32$ inputs are reduced by
+eight rather than 32; it otherwise follows the width-1.0 inverted-residual
+configuration. The two students test compression within and across
+architectural families.
+
+\subsection{Training Protocol}
+\label{sec:method-training}
+
+All models use SGD with Nesterov momentum $0.9$ and weight decay $10^{-4}$,
+batch size 64 (reduced for DenseNet-100), \texttt{bfloat16} autocast, and
+\texttt{torch.compile} where supported. Seeds are fixed and recorded; cuDNN
+benchmark mode is enabled for throughput, so bitwise determinism is not
+claimed. Four schedules are compared under the same budget:
+\begin{itemize}
+  \item \emph{Single model}: a standard step-decay schedule with
+  $\alpha_0=0.1$, multiplied by $0.1$ at 50\% and 75\% of training.
+  \item \emph{NoCycle snapshot ensemble}: the same step-decay schedule, with
+  snapshots saved at equally spaced epochs ($B/M$ apart), so that the ensemble
+  has $M$ members without cyclic restarts.
+  \item \emph{SingleCycle ensemble}: a freshly initialised model is trained
+  for each cosine cycle, so that members are independent but each receives
+  only $B/M$ epochs.
+  \item \emph{Snapshot ensemble}: the cyclic cosine schedule of
+  Equation~\eqref{eq:cyclic-cosine}, with a snapshot saved at the end of every
+  cycle immediately before the learning rate restarts.
+\end{itemize}
+The restart rate is $\alpha_0\in\{0.1,0.2\}$, matching the reference. The
+budget is $B=300$ epochs with $M=6$ cycles of 50 epochs for DenseNet-40 and
+$B=200$ with $M=5$ cycles of 40 epochs for Wide-ResNet.  DenseNet-100 uses a
+compute-limited $B=150$ with $M=5$ cycles of 30 epochs.  A three-member true
+ensemble, formed by the seed-0 single model and two independently trained
+models (seeds 1 and 2), serves as an upper-bound reference; it costs three
+times the snapshot budget and is reported separately.
+
+Distilled students are trained for $B_s=200$ epochs with a cosine schedule.
+The nominal KD configuration uses temperature $T=4$ and loss weight
+$\gamma=0.9$; both are treated as hyperparameters and swept in
+Section~\ref{sec:ablations}. In the primary on-the-fly arms, teacher
+probabilities are computed for the same augmented mini-batch that the student
+sees, so the teacher and the student observe identical crops and flips. This
+is done for every single-teacher KD run and for the DenseNet-40 snapshot-KD
+ResNet-20 arm \texttt{p2\_rn20\_snapkd\_dn40}. For the remaining
+snapshot-ensemble KD runs, all modification runs, and DenseNet-100, where
+repeated forward passes of six teacher snapshots would dominate the training
+budget, we precompute every member's logit on the clean training set once and
+cache it by image index. The cache stores per-member logits, so every
+aggregation rule and temperature is still applied exactly and the comparison
+between rules is unaffected; the only difference is that the cached teacher
+does not observe the student's random crop and flip. This is recorded in each
+run configuration and exposed as the \emph{Targets} column of
+Table~\ref{tab:kd-matrix} and Table~\ref{tab:modifications}, so a reader can
+never compare an on-the-fly row with a cached row implicitly. To measure the cost of that difference, the same student
+and teacher are trained both on the fly
+(\texttt{p2\_rn20\_snapkd\_dn40}) and from the static cache
+(\texttt{p2\_rn20\_snapkd\_dn40\_cached}), and the two results are reported
+side by side.
+
+\subsection{Evaluation Protocol}
+\label{sec:method-eval}
+
+We report top-1 and top-5 error rates (\%), NLL, and ECE with 15 equal-width
+confidence bins. Error is the reference metric; NLL and ECE capture reliability
+differences that accuracy hides. For an $M$-snapshot run we evaluate every
+individual snapshot and both ensemble-size curves: cumulative (add from cycle
+1) and last-$m$ (the deployment-relevant curve). We also report oracle ensemble
+accuracy, the fraction of test images for which at least one member is
+correct, as an upper bound for output-space combination.
+
+The parameter-space analysis linearly interpolates between the final snapshot
+$\hat{\theta}_M$ and an earlier snapshot $\hat{\theta}_i$:
+\begin{equation}
+  \theta(\lambda) = \lambda\,\hat{\theta}_M + (1-\lambda)\,\hat{\theta}_i,
+  \qquad \lambda\in\{0,0.1,\dots,1.0\}.
+  \label{eq:interp}
+\end{equation}
+Two variants are reported. In the \emph{raw} variant, the interpolated
+weights are evaluated directly. In the \emph{BN-recomputed} variant, the
+BatchNorm running statistics are recomputed on the training set after
+interpolation, because interpolating affine parameters and running means is
+not equivalent to averaging the functions. The raw curves are expected to be
+pessimistic; comparing the two quantifies how much of an apparent barrier is
+a BatchNorm artefact.
+
+Diversity is measured in activation space by the Pearson correlation between
+the flattened softmax outputs of every pair of snapshots, and by the
+disagreement rate, i.e.\ the fraction of test images on which two members
+predict different classes. These are computed from cached test logits, so no
+additional GPU training is required.
+
+Failure analysis uses the coarse superclass labels. A test error is
+\emph{intra-superclass} if the predicted fine class and the true fine class
+share a coarse superclass, and \emph{inter-superclass} otherwise. The
+decomposition answers whether the ensemble mainly resolves fine-grained
+confusion among sibling classes or whether it also reduces gross
+category-level errors.
+
+\subsection{Experimental Matrix}
+\label{sec:method-matrix}
+
+The experiments are organised into five phases.
+
+\paragraph{Phase 1: reproduction.}
+DenseNet-40 and Wide-ResNet-32-4 are trained as single models, no-cycle
+ensembles, single-cycle ensembles, and snapshot ensembles at
+$\alpha_0\in\{0.1,0.2\}$. DenseNet-100 is trained as an $\alpha_0=0.1$
+snapshot ensemble under the compute-limited 150-epoch budget described above;
+its single-model and SingleCycle rows are omitted because they could not be
+trained within the session's GPU budget.  Table~\ref{tab:reproduction}
+reports the matrix.
+
+\paragraph{Phase 2: distillation.}
+Each of three teachers is distilled into each of two students under three
+regimes: scratch (hard labels), single-teacher KD, and snapshot-ensemble KD,
+giving a $3\times2\times3$ matrix. ResNet-20 is additionally trained on 10\%
+and 25\% of the split with hard labels and with ensemble soft targets.
+Table~\ref{tab:kd-matrix} collects the complete matrix.
+
+
+
+
+
+\paragraph{Phase 3: diagnostics.}
+Loss dynamics, ensemble-size curves, interpolation, activation-space
+diversity, calibration, and the error audit are computed post hoc from saved
+checkpoints and logits.
+
+\paragraph{Phase 4: ablations.}
+At the DenseNet-40 configuration we sweep $M\in\{2,4,6,8,10\}$ at $B=300$ and
+$\alpha_0=0.2$, $\alpha_0\in\{0.05,0.1,0.2,0.3\}$ at $B=300$ and $M=6$, and
+$B\in\{60,120,180,240,300\}$ at $M=6$. For KD we sweep
+$T\in\{1,2,4,8,16\}$ and $\gamma\in\{0.1,0.3,0.5,0.7,0.9\}$ with a
+Wide-ResNet-32-4 teacher and a ResNet-20 student.
+
+\paragraph{Phase 5: modifications.}
+Snapshot-aware aggregation, logit standardization with DKD, and SWA are
+compared against the reproduced pipeline on the same split, student, and
+budget, and placed on the efficiency frontier in
+Section~\ref{sec:efficiency}.
+
+\subsection{Reproducibility and Implementation}
+\label{sec:method-repro}
+
+The PyTorch codebase is split into data, model, schedule, training,
+distillation, and analysis modules. Every run writes \texttt{config.json},
+per-epoch \texttt{metrics.jsonl}, and cached validation/test logits in an
+\texttt{eval/} directory. Analysis scripts read these artifacts instead of
+retraining, so every number is traceable to a run directory.
+
+All reported top-1 accuracy, top-1 error, top-5 accuracy, NLL, ECE, and mean
+confidence values are rebuilt from the saved test logits by
+\texttt{scripts/reconcile\_metrics.py} into a single canonical table
+(\texttt{results/canonical\_metrics.json}); the report and both decks read only
+that table. Every metric is computed from one prediction vector per
+checkpoint, and top-1 is printed as $100$ minus the error, so the two columns
+sum to 100.00\% identically. The earlier analysis path used an
+\texttt{argsort}-based top-1 and an \texttt{argmax}-based error; because the
+cached logits are stored in float16, tied maxima were resolved differently and
+the two columns could disagree by one test image (0.01 percentage points),
+which is the source of the earlier near-100\% discrepancies.
+
+% =====================================================================
+\section{Reproduction Results}
+\label{sec:repro}
+
+This section asks whether the core snapshot-ensemble result survives a
+faithful reimplementation under our validation-based protocol. The DenseNet-40
+and Wide-ResNet-32-4 blocks are complete; DenseNet-100 is compute-limited by
+the 8\,GB device and is reported separately. The comparison is
+deliberately conservative: we reproduce the published CIFAR-100 error rates
+for the same architecture and budget, and we report the difference in
+percentage points rather than claiming exact agreement. Because our training
+split is 45k rather than 50k images and because the implementation uses
+modern mixed-precision kernels, a residual gap of one to two percentage
+points is expected even if the algorithm is correct: the 45k split with
+\texttt{drop\_last} performs about 10\% fewer optimizer steps per epoch than
+the 50k protocol. Larger discrepancies would indicate a protocol error, most
+plausibly in the per-iteration learning-rate schedule, the BatchNorm
+configuration, the stem stride, or the weight decay.
+
+Table~\ref{tab:reproduction} lists the published reference error rates and
+the corresponding measured values for all eleven completed runs across
+DenseNet-40, Wide-ResNet-32-4, and DenseNet-100. Figure~\ref{fig:reproduction-bars}
+deliberately highlights only the three DenseNet-40 configurations that define
+the reproduction argument---the step-decay single model and the two cyclic
+ensembles at $\alpha_0\in\{0.1,0.2\}$---because the Wide-ResNet-32-4 and
+DenseNet-100 rows have different budgets ($B=200$ and the compute-limited
+$B=150$) and would not be comparable on the same bars; their values are in
+Table~\ref{tab:reproduction}. The reference column is taken from
+Table~1 of \citet{huang2017snapshot}. The standard
+step-decay DenseNet-40 reaches 26.19\% test error, 1.77 points above the
+published 24.42\%. The six-snapshot cyclic ensemble reaches 22.53\%, only
+0.60 points above the published 21.93\%. Its last-$m$ errors for $m=1,\dots,6$ are
+25.89\%, 24.93\%, 24.19\%, 23.30\%, 22.95\%, and 22.53\%, while NLL falls
+from 1.137 to 0.862 and ECE from 12.53\% to 2.84\%. The lower restart rate $\alpha_0=0.1$ gives
+a 24.16\% ensemble error ($\Delta=+0.82$), confirming the reference ordering
+that the larger restart rate is better. The no-cycle ensemble reaches 25.28\%
+($\Delta=+0.65$) and the single-cycle ensemble 23.61\% ($\Delta=+1.10$).
+The ordering is therefore the same as in the original paper---snapshot
+$\alpha_0=0.2$, then single-cycle, then snapshot $\alpha_0=0.1$, then
+no-cycle, then the single model---although the single-cycle baseline loses
+more under our reduced-step protocol because each of its members is trained
+from scratch for only 50 epochs. The cyclic schedule therefore reproduces the
+method's benefit; the larger single-model gap is consistent
+with the reduced number of optimizer steps and is not a symptom of a broken
+schedule.
+
+\begin{table}[htbp]
+\centering
+\caption{Reproduction of CIFAR-100 top-1 error rates (\%) for the completed
+DenseNet-40, Wide-ResNet-32-4, and DenseNet-100 runs. Reference values are
+those reported by \citet{huang2017snapshot} (Table~1). The DenseNet-100 row
+uses the compute-limited $B=150$ run. $\Delta$ is measured minus reference,
+so negative values indicate a better-than-reference result.}
+\label{tab:reproduction}
+\footnotesize
+\input{tables/phase1_reproduction}
+\end{table}
+
+The DenseNet-100 row is the compute-limited configuration of
+Section~\ref{sec:method-architectures}: batch size 32, $B=150$ epochs, $M=5$
+cycles of 30 epochs, and restart rate $\alpha_0=0.1$ in the implementation
+(scaled from the paper's $0.2$ at batch size 64 to match its noise scale). Its
+final snapshot reaches 20.21\% error, essentially the published single-model
+20.25\% ($\Delta=-0.04$), and the five-snapshot ensemble reaches 18.93\%
+(the best last-$m$ value is 18.86\% at $m=4$) against the published 17.41\%
+($\Delta=+1.52$). The larger ensemble gap than for DenseNet-40 or
+Wide-ResNet-32-4 is consistent with the halved budget: each 30-epoch cycle
+gives a 28M-parameter model less time to converge, and the ensemble benefit
+depends on member quality. The row is therefore scaling evidence under a
+declared compute limit, not a failed reproduction, and DenseNet-100 remains
+the most accurate teacher in the study (18.93\% versus 20.69\% for
+Wide-ResNet-32-4 and 22.53\% for DenseNet-40).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{fig_reproduction_bars.png}
+\caption{Published versus measured CIFAR-100 test error for the three
+DenseNet-40 configurations that carry the reproduction argument (single model
+and the two cyclic restart rates). Wide-ResNet-32-4 ($B=200$) and the
+compute-limited DenseNet-100 ($B=150$) are reported with the other nine runs
+in Table~\ref{tab:reproduction} rather than forced onto these bars. The cyclic
+ensemble narrows the gap to the published reference relative to the step-decay
+single model; exact values and run ids are in Table~\ref{tab:reproduction}.}
+\label{fig:reproduction-bars}
+\end{figure}
+
+Figure~\ref{fig:training-curves} shows the training-loss and validation-accuracy
+dynamics that accompany the table. The expected signature of a correct
+implementation is a sawtooth pattern in the cyclic runs: the training loss
+drops sharply as the learning rate anneals, then rises when the rate restarts,
+while the validation top-1 accuracy at the end of each cycle returns to
+approximately the previous level. A correct step-decay baseline instead shows
+two abrupt drops at the 50\% and 75\% marks and a monotone final descent. If
+the cyclic curves do not show the restart spikes, the learning rate is not
+actually being stepped per iteration, which is the most common implementation
+error. The right panel of Figure~\ref{fig:training-curves} plots validation
+top-1 accuracy (higher is better), not the validation error.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_loss_dynamics_dn40.png}
+\caption{Training dynamics of the step-decay baseline
+(\texttt{p1\_dn40\_single\_s300}) and the cyclic snapshot ensemble
+(\texttt{p1\_dn40\_snap\_a02\_s300}). Left: training loss (log scale). Right:
+validation top-1 accuracy (\%), i.e.\ higher is better; the cyclic run shows
+the expected sawtooth, with the loss dropping sharply as the rate anneals and
+rising at every restart, while validation accuracy at cycle ends remains
+competitive. Curves are drawn directly from \texttt{metrics.jsonl}.}
+\label{fig:training-curves}
+\end{figure}
+
+Table~\ref{tab:reproduction} and Figures~\ref{fig:reproduction-bars}
+and~\ref{fig:training-curves} together answer the DenseNet-40 part of RQ1.
+The Wide-ResNet-32-4 single model reaches 23.24\% test error, 0.31 points
+\emph{below} the published 23.55\%, and its snapshot ensembles reach 20.69\%
+($\alpha_0=0.2$, published 21.56\%) and 21.27\% ($\alpha_0=0.1$, published
+21.26\%), its no-cycle ensemble 22.52\% (published 22.81\%), and its
+single-cycle ensemble 21.50\% (published 21.38\%). Every Wide-ResNet row is
+within 0.9 points of the reference and three of the five are better. The
+optimisation and
+evaluation stack therefore matches the reference for a second architecture,
+which supports the interpretation that the larger DenseNet-40 single-model
+gap is a property of that run rather than a systematic protocol error.
+DenseNet-100, under the declared compute limit, reproduces the published
+single-model error (20.21\% versus 20.25\%) and its ensemble reaches 18.93\%
+versus the published 17.41\%. Figure~\ref{fig:wrn-ensemble} shows the
+corresponding ensemble-size curve for the Wide-ResNet-32-4 run.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{fig3_ensemble_size_wrn_a02.png}
+\caption{Ensemble-size scaling for Wide-ResNet-32-4 at $\alpha_0=0.2$
+(reproduction of Figure~3 of \citet{huang2017snapshot}). The last-$m$ error
+falls from 23.41\% to 20.69\%.}
+\label{fig:wrn-ensemble}
+\end{figure}
+
+The measured
+ensemble error is within 0.6 points of the published value, the six snapshots
+are individually plausible (25.89--27.41\% error), and the ensemble is better
+than every member, so the implementation passes the reproduction gate for the
+DenseNet-40 workhorse. The single model carries a larger residual gap (1.77
+points). Because the schedule, augmentation, stem stride, and
+weight decay all follow the reference and the per-iteration learning rate was
+verified numerically, the obvious data explanation was tested directly: a
+control run on a 49k/1k split, which performs about 9\% more optimizer steps
+per epoch, reaches 26.38\% test error, essentially the same as the 45k run.
+The residual single-model gap is therefore \emph{not} explained by the split
+or by the number of optimizer steps; it is specific to the DenseNet-40
+single-model run (seed and regularisation), while the same architecture's
+snapshot ensemble is within 0.60 points of the reference. A float32
+re-evaluation changes the single and snapshot errors by at most 0.06 points,
+so mixed precision is also ruled out. We report this diagnosis rather than
+tuning against the test set; the test split is used once per configuration.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{fig3_ensemble_size_a02.png}
+\caption{Test error as a function of ensemble size $m$ for the cumulative
+and last-$m$ rules at $\alpha_0=0.2$ (run
+\texttt{p1\_dn40\_snap\_a02\_s300}). The last-$m$ curve decreases
+monotonically from 25.89\% to 22.53\%; the cumulative curve shows the drag
+of the weaker early cycles. This is the CIFAR-100 analogue of Figures~3 and
+7--9 of \citet{huang2017snapshot}.}
+\label{fig:ensemble-size}
+\end{figure}
+
+The true-ensemble upper bound is formed from three independently trained
+DenseNet-40 models (seeds 0, 1, and 2). It reaches 26.19\%, 23.35\%, and
+21.95\% test error for $m=1,2,3$ models. The six-snapshot ensemble's 22.53\%
+is therefore better than the two-model true ensemble and slightly worse than
+the three-model true ensemble: one cyclic training run buys roughly the
+accuracy of two to three fully trained models, reproducing the qualitative
+claim of Figure~4 (right) of \citet{huang2017snapshot}.
+Figure~\ref{fig:true-ensemble} compares the two curves directly.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{fig4_true_vs_snapshot.png}
+\caption{Snapshot ensemble versus a true ensemble of independently trained
+DenseNet-40 models. The snapshot curve is plotted up to the same number of
+models for a like-for-like comparison.}
+\label{fig:true-ensemble}
+\end{figure}
+
+% =====================================================================
+\section{Diversity and Failure Analysis}
+\label{sec:diversity}
+
+A reproduction establishes that the method works; it does not explain why.
+This section asks where the ensemble gain comes from and where the pipeline
+breaks. The evidence below uses the completed DenseNet-40 runs, including the
+no-cycle and single-cycle controls; teacher-capacity comparisons that require
+DenseNet-100 are reported separately as compute-limited evidence.
+
+\paragraph{Ensemble-size scaling and early-cycle drag.}
+If the gain comes from combining complementary competent models, the last-$m$
+error should decrease with $m$ and saturate once added snapshots become
+correlated or weak. The cumulative curve should differ because early snapshots
+are individually worse. Figure~\ref{fig:ensemble-size} reports both curves and
+identifies the smallest $m$ that captures most of the gain; the gap to oracle
+accuracy is the headroom a better combination rule could recover.
+
+\paragraph{Parameter-space separation and BatchNorm artefacts.}
+Snapshots in the same basin should interpolate smoothly, whereas distinct
+basins should show an error barrier. Figure~\ref{fig:interpolation} reports
+both raw and BN-recomputed curves. The raw protocol produces very large
+barriers, peaking at 84\% test error for the cyclic ensemble and near 100\%
+for the weak early no-cycle snapshots; taken alone, this would suggest that
+the snapshots lie in sharply separated basins. Recomputing BatchNorm running
+statistics after interpolation removes almost all of the barrier: every path,
+cyclic and no-cycle, stays within roughly 26--35\% error. The raw barrier is
+therefore primarily a BatchNorm artefact caused by averaging activation
+statistics from different feature distributions. After correcting for it, the
+snapshots are connected by low-error paths. This is an important qualification
+of the original Figure~5 interpretation: output-space diversity need not imply
+disjoint loss basins, and parameter-space barrier plots that do not recompute
+BatchNorm statistics can overstate separation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig5_interpolation_combined.png}
+\caption{Linear interpolation between the final snapshot and each earlier
+snapshot. Top: cyclic ensemble. Bottom: no-cycle ensemble. Left: raw
+interpolation of all floating-point tensors. Right: interpolation followed by
+a re-estimation of BatchNorm running statistics on 6{,}400 training images.
+The raw curves show large barriers (up to 84\% for the cyclic ensemble and
+near 100\% for the weak early no-cycle snapshots), but after BatchNorm
+recomputation every path stays within roughly 26--35\% error. The apparent
+parameter-space barriers are therefore dominated by mismatched activation
+statistics, not by disjoint loss basins.}
+\label{fig:interpolation}
+\end{figure}
+
+\paragraph{Activation-space diversity.}
+We therefore measure the pairwise Pearson correlation of softmax outputs and
+the pairwise disagreement rate on the test set. Table~\ref{tab:diversity}
+summarises mean off-diagonal correlation, disagreement, oracle accuracy, and
+ensemble gain. The expectation is that cyclic snapshots are less correlated
+and that gain tracks disagreement; a null association would point to a pure
+regularisation effect.
+
+\begin{table}[htbp]
+\centering
+\caption{Diversity summary for the completed cyclic DenseNet-40 snapshot
+ensemble. All entries are computed from cached test logits; ``oracle'' is the
+fraction of images for which at least one member is correct. Run:
+\texttt{p1\_dn40\_snap\_a02\_s300}; the no-cycle control is
+\texttt{p1\_dn40\_nocycle\_s300}.}
+\label{tab:diversity}
+\footnotesize
+\input{tables/diversity}
+\end{table}
+
+The six cyclic snapshots have a mean off-diagonal correlation of 0.892 and
+disagree on 21.4\% of test images. The oracle ensemble, which counts an image
+as correct if any member is correct, reaches 86.90\% top-1, 12.8 points above
+the best individual snapshot (74.11\% top-1, 25.89\% error); the actual
+probability-averaged ensemble captures 3.36 points of that headroom. This is
+the ambiguity signature predicted by the decomposition: members are
+individually imperfect but make sufficiently different errors that averaging
+recovers a substantial fraction of the oracle gap.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig6_correlation_combined.png}
+\caption{Pairwise Pearson correlation of softmax outputs for the cyclic
+snapshot ensemble (left) and the no-cycle step-decay ensemble (right). The
+cyclic snapshots are uniformly moderately correlated (0.86--0.92). The
+no-cycle snapshots split into weak early checkpoints (0.76--0.81) and a
+highly correlated late group (0.95--0.99), reproducing the pattern in
+Figure~6 of \citet{huang2017snapshot}.}
+\label{fig:correlation}
+\end{figure}
+
+The no-cycle control is more subtle.
+Figure~\ref{fig:correlation} shows its pairwise correlation matrix beside the
+cyclic one. Its all-pairs mean correlation is \emph{lower} (0.823) and its
+disagreement higher (29.7\%), which would suggest
+more useful diversity, yet its ensemble gain is only 1.38 points. The
+resolution is that the no-cycle schedule saves three very weak early
+snapshots (36.9\%, 35.8\%, and 35.7\% error before the first learning-rate
+drop); their errors are diverse but not competent. Among the last three,
+competent snapshots the ordering reverses: cyclic correlation is 0.916 versus
+0.965 for no-cycle, matching the original paper's Figure~6 (about 0.91--0.93
+versus 0.99). Diversity is only useful when it comes from competent models,
+which is the central qualitative lesson of the diagnostic.
+
+\paragraph{Calibration and confidence.}
+We compute top-1, top-5, NLL, and ECE for the single teacher, the snapshot
+ensemble, the scratch student, the single-teacher KD student, and the
+ensemble-KD student (Table~\ref{tab:calibration}). The question is whether
+output-space averaging improves calibration beyond what accuracy predicts.
+Averaging often reduces NLL and ECE by shrinking overconfidence, but
+distillation can reverse this if soft targets over-regularise the student or
+the temperature is poorly chosen. The effect here is large: the single
+DenseNet-40 has NLL 1.307 and ECE 14.27\%, whereas the six-snapshot ensemble
+has NLL 0.862 and ECE 2.84\%. Notably, the ensemble is also more accurate
+while being less confident (mean ensemble entropy 0.584 versus 0.350 for the
+single model), so the calibration gain is not a trivial consequence of
+sharpening the predictions. Figure~\ref{fig:calibration-students} shows the
+reliability diagrams for the three ResNet-20 students.
+
+\begin{table}[htbp]
+\centering
+\caption{Accuracy and calibration of the completed DenseNet-40 single model
+(run \texttt{p1\_dn40\_single\_s300}) and six-snapshot ensemble (run
+\texttt{p1\_dn40\_snap\_a02\_s300}) on the 10k test split. ECE uses 15
+equal-width confidence bins. The student rows use the Phase-2 runs.}
+\label{tab:calibration}
+\footnotesize
+\input{tables/calibration}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.58\linewidth]{fig_calibration_students.png}
+\caption{Reliability diagrams for the ResNet-20 scratch, single-KD, and
+snapshot-KD students. All three are overconfident, but the snapshot-KD curve
+is closest to the diagonal in the high-confidence region, consistent with its
+lower ECE (13.93\% versus 16.56\% for single KD and 15.47\% for scratch).}
+\label{fig:calibration-students}
+\end{figure}
+
+\paragraph{Intra- versus inter-superclass errors.}
+CIFAR-100's hierarchy allows a sharper question than ``does the ensemble
+help?''. An error is intra-superclass if the prediction and label share a
+coarse parent and inter-superclass otherwise. Table~\ref{tab:errors} reports
+both counts and Figure~\ref{fig:superclass} shows the decomposition for the
+single model and both ensembles. For the single model, 942 of 10,000 test
+images (9.42\%) are intra-superclass errors and 1,677 (16.77\%) are
+inter-superclass errors.
+Ensembling reduces the intra count to 852 (8.52\%) and the inter count to
+1,401 (14.01\%), i.e.\ a 9.6\% relative reduction in intra errors and a
+16.5\% relative reduction in inter errors. The ensemble therefore acts as a
+general error reducer rather than a specialised fine-grained similarity
+learner: its largest absolute gain is on gross category confusions. The
+intra share of errors rises slightly, from 36.0\% to 37.8\%, so the residual
+errors become relatively more fine-grained.
+
+\begin{table}[htbp]
+\centering
+\caption{Error decomposition by CIFAR-100 superclass structure for the single
+model (\texttt{p1\_dn40\_single\_s300}) and six-snapshot ensemble
+(\texttt{p1\_dn40\_snap\_a02\_s300}). Counts are over the 10k test images;
+rates are percentages of all test images. Intra errors confuse two fine
+classes with the same coarse parent; inter errors cross coarse boundaries.
+The counts agree with the text.}
+\label{tab:errors}
+\footnotesize
+\input{tables/errors}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{fig_superclass_dn40.png}
+\caption{Intra- and inter-superclass components of the test error for three
+DenseNet-40 models: the step-decay single model, the six-snapshot cyclic
+ensemble, and the NoCycle step-decay ensemble. The cyclic ensemble reduces both components, with a
+larger relative reduction on inter-superclass errors; the NoCycle ensemble
+also reduces both but by less, because its early snapshots are weak. The
+legend is placed above the axes so that it does not cover the NoCycle bar.}
+\label{fig:superclass}
+\end{figure}
+
+\paragraph{The capacity-gap failure mode.}
+The KD matrix exposes a failure mode that single-teacher studies miss:
+distilling from the largest teacher into the smallest student may underperform
+a smaller teacher even though the large teacher is more accurate, because the
+student cannot represent the teacher's sharper, higher-dimensional function.
+We compare the three teacher sizes at fixed student and KD hyperparameters and
+ask whether the best teacher for ResNet-20 is also best for MobileNetV2. A
+capacity interaction would motivate the modifications in
+Section~\ref{sec:modifications}.
+
+Together these diagnostics distinguish five failure modes: correlated
+snapshots, early-cycle drag, BatchNorm artefacts, calibration degradation, and
+a teacher--student capacity gap. Each is tied to a table or figure, and the
+next sections state which hypotheses survived.
+
+% =====================================================================
+\section{Compact-Student Distillation Results}
+\label{sec:kd-results}
+
+This section addresses RQ3: whether snapshot-ensemble soft targets produce
+compact students that outperform hard-label training and single-teacher
+distillation at the same student budget. The key comparison is within a row:
+the same student, trained for the same number of epochs, with hard labels, a
+single-teacher target, and a snapshot-ensemble target.
+Table~\ref{tab:kd-matrix} summarises the completed matrix, including the
+target-delivery protocol of each row.
+
+\begin{table}[htbp]
+\centering
+\caption{Knowledge-distillation matrix on the 10k test split. Scratch
+students use hard labels only; single-KD uses the standard step-decay teacher;
+snapshot-KD uses the full snapshot ensemble. The \emph{Targets} column states
+whether teacher probabilities were computed on the student's augmented
+mini-batch (\emph{on-the-fly}) or read from the precomputed clean-image cache
+(\emph{cached}); the cache status is taken from each run's \texttt{config.json}.
+All single-KD rows except the DenseNet-100 rows are on the fly, and
+\emph{every} snapshot-KD row except the DenseNet-40 ResNet-20 arm is cached.
+Rows marked cached are not directly comparable to on-the-fly rows; the
+\texttt{p2\_rn20\_snapkd\_dn40\_cached} row is the explicit control that
+measures the protocol difference (0.70 points). DenseNet-100 rows also use the
+compute-limited teacher.}
+\label{tab:kd-matrix}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\input{tables/kd_matrix}}
+\end{table}
+
+The completed rows show a clear distillation gain. ResNet-20 improves from
+33.74\% (scratch) to 29.98\% with the standard single DenseNet-40 teacher, a
+3.76-point reduction, and MobileNetV2 improves from 31.30\% to 26.96\%, a
+4.34-point reduction. For ResNet-20 the on-the-fly snapshot-ensemble teacher
+adds a further 0.53 points (29.45\%) and, more importantly, improves
+calibration: NLL falls from 1.492 to 1.238 and ECE from 16.56\% to 13.93\%.
+The soft targets therefore do not merely sharpen the student; they transfer
+the ensemble's better-calibrated uncertainty.
+
+Teacher accuracy alone does not predict student accuracy. The
+Wide-ResNet-32-4 single teacher is more accurate than DenseNet-40 (23.24\%
+versus 26.19\%), yet its ResNet-20 single-KD student reaches only 31.17\%,
+1.19 points \emph{worse} than the DenseNet-40 single-KD student (29.98\%).
+The same pattern holds for MobileNetV2: the Wide-ResNet single teacher gives
+27.86\% versus 26.96\% for DenseNet-40, despite being the more accurate
+teacher. DenseNet-100 makes the point even sharper: it is the most accurate
+teacher in the study (18.93\% five-snapshot error) but its single-KD ResNet-20
+reaches only 31.39\% (ECE 19.63\%), worse than both the DenseNet-40 student
+(29.98\%) and the Wide-ResNet student (31.17\%). At the fixed nominal
+$(T=4,\gamma=0.9)$ setting a sharper, higher-dimensional teacher distribution
+is harder for a small student to fit, so a more accurate teacher can be a
+worse teacher. Section~\ref{sec:ablations} returns to this
+temperature/sharpness mismatch: raising $T$ from 4 to 8 or 16 recovers the
+Wide-ResNet student to 29.89\%, matching the DenseNet-40 student at $T=4$.
+
+The snapshot-KD rows need a protocol correction before they can be compared
+directly. The DenseNet-40 ResNet-20 snapshot-KD arm is trained on the fly
+(29.45\%), whereas the Wide-ResNet-32-4 and DenseNet-100 snapshot-KD arms use
+cached clean-image targets, as does the DenseNet-40 static-cache control
+(30.15\%); Table~\ref{tab:kd-matrix} marks every row. The raw comparison
+29.45\% versus 30.53\% versus 30.97\% therefore mixes protocols and overstates
+the capacity gap (1.52 points between DenseNet-40 and DenseNet-100).
+Like-for-like, the cached rows are 30.15\%, 30.53\%, and 30.97\%: the
+monotonic capacity-gap ordering still holds, but the gaps shrink to 0.38 and
+0.82 points, and the on-the-fly DenseNet-40 arm remains the best because
+teacher augmentation alignment is worth 0.70 points on its own. The fully
+on-the-fly single-KD rows corroborate the ordering without a protocol
+confound: 29.98\%, 31.17\%, and 31.39\% for ResNet-20, and 26.96\%, 27.86\%,
+and 29.48\% for MobileNetV2. Snapshot averaging of the DenseNet-100 teacher
+helps its ResNet-20 student only marginally (30.97\% versus 31.39\%), still
+0.82 points worse than the cached DenseNet-40 ensemble student (30.15\%), and
+its calibration is worse (NLL 1.665, ECE 19.12\% versus 1.393 and 15.87\%).
+Ensembling the stronger teacher therefore does not rescue the capacity gap.
+Figure~\ref{fig:capacity-gap} plots teacher accuracy against ResNet-20
+snapshot-KD error for the five teacher arms.
+MobileNetV2 shows the same regression: DenseNet-100 single KD reaches 29.48\%
+versus 26.96\% for DenseNet-40, a 2.52-point loss even though the DenseNet-100
+teacher is 5.98 points more accurate than the DenseNet-40 \emph{single}
+teacher (20.21\% versus 26.19\%); the 3.60-point figure is the
+\emph{snapshot-ensemble} gap (18.93\% versus 22.53\%) and does not describe
+this single-teacher comparison. The DenseNet-100 MobileNetV2 single-KD row
+also uses cached targets, so part of the 2.52-point loss may be the same cache
+penalty measured for ResNet-20. Its snapshot-KD row is closer (28.45\% versus
+27.96\% for DenseNet-40, a 0.49-point loss), so the capacity gap is smaller for
+the cross-architecture student but still present.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{fig_capacity_gap.png}
+\caption{Teacher accuracy versus ResNet-20 snapshot-KD error at fixed student,
+temperature, loss weight, and training budget. Filled circles are on-the-fly
+targets; shaded squares are cached clean-image targets. The most accurate
+teacher (DenseNet-100, 18.93\%) produces a worse student than DenseNet-40
+(22.53\%); the ordering is the opposite of the teacher ordering, which is the
+capacity-gap signature. The hollow square is the DenseNet-40 static-cache
+control (30.15\%), which makes the like-for-like cached comparison
+30.15\%~$\rightarrow$~30.53\%~$\rightarrow$~30.97\%; the on-the-fly
+DenseNet-40 arm (29.45\%) is 0.70 points better than that control.}
+\label{fig:capacity-gap}
+\end{figure}
+
+MobileNetV2 is more nuanced. With the cached clean-image ensemble targets it
+reaches 27.96\%, which is 1.00 point \emph{worse} than the on-the-fly
+single-teacher KD result (26.96\%), although its NLL (1.201 versus 1.376) and
+ECE (14.14\% versus 16.11\%) are better. Two effects are confounded here: the
+static cache removes the student's augmentation from the teacher's view, and
+the cross-architecture student may fit the ensemble's softer targets less
+easily. The \texttt{p2\_rn20\_snapkd\_dn40\_cached} control isolates the first
+effect for ResNet-20: it reaches 30.15\% versus 29.45\% for the on-the-fly
+arm, a 0.70-point static-cache penalty. That penalty explains most, but not
+all, of MobileNetV2's 1.00-point regression; the remaining 0.30 points are
+consistent with the cross-architecture fit effect. The MobileNetV2 on-the-fly
+ensemble-KD arm was not run because the six-teacher forward pass made it
+prohibitively slow, and this is stated as a protocol limitation rather than a
+measured comparison.
+
+\paragraph{Low-data regularization check.}
+Following the dark-knowledge experiment of \citet{hinton2015distilling}, we
+train ResNet-20 on stratified 10\% and 25\% subsets of the training split,
+once with hard labels and once with DenseNet-40 snapshot-ensemble soft
+targets. Table~\ref{tab:low-data} confirms the prediction. At 100\% of the
+data the ensemble teacher improves error from 33.74\% to 29.45\%, a gain of
+4.29 points. At 25\% the gain grows to 11.52 points (52.47\% to 40.95\%),
+and at 10\% it reaches 16.13 points (69.11\% to 52.98\%). The monotonic
+widening is the signature of soft targets acting as a strong regulariser: when
+hard labels are scarce, the teacher's dark knowledge supplies far more
+information per example than the one-hot target does.
+
+\begin{table}[htbp]
+\centering
+\caption{Low-data regularization check with ResNet-20 and the DenseNet-40
+snapshot ensemble at $T=4$, $\gamma=0.9$.}
+\label{tab:low-data}
+\footnotesize
+\input{tables/low_data}
+\end{table}
+
+The capacity-gap question is whether the most accurate teacher is also the
+best teacher for a small student. The completed DenseNet-40 and
+Wide-ResNet-32-4 pair already answers it negatively: the WRN teacher is more
+accurate (23.24\% versus 26.19\%) but produces worse ResNet-20 and
+MobileNetV2 students. DenseNet-100 extends the comparison to a 28.28M
+parameter teacher under a compute-limited budget; its row is reported with
+the other teacher-capacity evidence rather than used to define the phenomenon.
+
+% =====================================================================
+\section{Ablation Studies}
+\label{sec:ablations}
+
+The ablations ask how sensitive the result is to the reference choices. All
+use DenseNet-40 as the workhorse and change one variable at a time; the KD
+ablations use a Wide-ResNet-32-4 teacher and a ResNet-20 student.
+Table~\ref{tab:ablation} collects the cycle and restart-rate sweeps. The split,
+augmentation, optimiser, and evaluation code are held fixed, so differences
+are attributable to the manipulated variable.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablations on the DenseNet-40 workhorse. Panel~A varies the number of
+cycles at fixed $B=300$ and $\alpha_0=0.2$; Panel~B varies the restart
+learning rate at fixed $B=300$ and $M=6$. Both panels report top-1 error
+(\%) for the last-$m$ ensemble and the mean individual-snapshot error.}
+\label{tab:ablation}
+\footnotesize
+{\small\textbf{Panel A:} number of cycles at fixed $B=300$, $\alpha_0=0.2$.}
+\par\vspace{0.25em}
+\input{tables/ablation_cycles}
+
+\vspace{0.7em}
+{\small\textbf{Panel B:} restart rate at fixed $B=300$, $M=6$.}
+\par\vspace{0.25em}
+\input{tables/ablation_restart_lr}
+\end{table}
+
+\paragraph{Number of cycles.}
+Given a fixed budget $B=300$ and restart rate $\alpha_0=0.2$, varying $M$
+trades cycle length against the number of snapshots. Small $M$ gives long
+cycles and well-converged members but few of them; large $M$ gives many
+members but short cycles that may not converge. Table~\ref{tab:ablation}
+(Panel~A) reports the completed sweep: ensemble error is 24.06\% at $M=2$,
+23.50\% at $M=4$, 22.53\% at $M=6$, 22.73\% at $M=8$, and 22.97\% at
+$M=10$. The broad optimum at $M=6$--$8$ and the degradation at both extremes
+match the original paper's Table~3 (22.92, 22.07, 21.93, 21.89, 22.16), with
+a roughly constant offset of 0.6--1.4 points that is consistent with the
+DenseNet-40 single-model offset. The absolute values differ, but the shape of
+the diversity--convergence tradeoff does not.
+
+\paragraph{Restart learning rate.}
+The restart rate controls how far the optimiser is ejected from the current
+basin. Too small a value leaves the model in the same basin; too large a
+value prevents convergence within a cycle. Table~\ref{tab:ablation} (Panel~B)
+reports the completed sweep at $B=300$ and $M=6$: ensemble error is 26.02\%
+at $\alpha_0=0.05$, 24.16\% at $0.1$, 22.53\% at $0.2$, and 23.03\% at
+$0.3$. The optimum at $0.2$ and the strong degradation at $0.05$ match the
+reference ordering. Interestingly, NLL continues to improve at $0.3$
+(0.827 versus 0.862 at $0.2$) even though accuracy becomes worse: the stronger
+restart produces sharper but more error-prone snapshots, a calibration--
+accuracy tradeoff that the ensemble NLL alone would hide.
+
+\paragraph{Training budget.}
+We also compare snapshot and single-cycle ensembles as the total budget
+varies over $B\in\{60,120,180,240,300\}$ at $M=6$. The scientific question is
+whether snapshots are most valuable when the budget is small. A single-cycle
+ensemble trains each member from scratch for $B/6$ epochs, so it degrades
+rapidly as $B$ shrinks; a snapshot ensemble reuses the optimisation state
+across cycles and should be more robust in the low-budget regime. At large
+$B$, the single-cycle ensemble has enough time per member to approach a true
+ensemble and may close the gap. Table~\ref{tab:budget} and
+Figure~\ref{fig:budget} report the complete sweep. At $B=60$ the snapshot
+ensemble is far better (28.18\% versus 34.41\%), and it remains better at
+$B=120$ (25.50\% versus 26.80\%). The curves cross between $B=120$ and
+$B=180$: at $B=180$ the single-cycle ensemble reaches 24.40\% versus 25.25\%
+for the snapshot ensemble, and at $B=240$ the gap is larger (23.23\% versus
+24.79\%). At $B=300$ the snapshot ensemble at $\alpha_0=0.1$ is behind
+(24.16\% versus 23.61\%).
+
+This crossover must be read with the restart rates in view: the snapshot sweep
+uses $\alpha_0=0.1$, whereas the single-cycle sweep uses the reference
+$\alpha_0=0.2$, so the comparison confounds schedule type with restart rate.
+The confound is measurable rather than hypothetical. At $B=300$, raising the
+snapshot restart rate to $\alpha_0=0.2$ (Table~\ref{tab:ablation}, Panel~B)
+recovers the advantage: the matched snapshot ensemble reaches 22.53\% and beats
+the $\alpha_0=0.2$ single-cycle ensemble (23.61\%) by 1.08 points. The
+crossover therefore describes the $\alpha_0=0.1$ snapshot sweep against the
+$\alpha_0=0.2$ single-cycle sweep, not a general inferiority of snapshot
+ensembling at large budgets. With matched restart rates, snapshots win at both
+ends of the measured range, while the low-budget advantage is much larger
+(6.23 points at $B=60$). We keep the original sweep visible because it
+documents the sensitivity to the restart rate, and we mark the matched
+$B=300$ point in Figure~\ref{fig:budget}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_ablation_budget.png}
+\caption{Snapshot versus single-cycle ensembles as a function of training
+budget at $M=6$. Curves are labelled with their exact restart rates: the
+snapshot sweep uses $\alpha_0=0.1$ and the single-cycle sweep uses
+$\alpha_0=0.2$. The star is the already-measured matched-restart-rate snapshot
+point at $B=300$ ($\alpha_0=0.2$, 22.53\%), which beats the SingleCycle
+ensemble (23.61\%). The apparent crossover is therefore conditional on the
+restart-rate mismatch; with matched rates the snapshot ensemble is better at
+both ends of the sweep. Low-budget behaviour reproduces the middle panel of
+Figure~4 of \citet{huang2017snapshot}.}
+\label{fig:budget}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Training-budget ablation at fixed $M=6$ for DenseNet-40. The budget
+sweep uses $\alpha_0=0.1$ for the snapshot runs and $\alpha_0=0.2$ for the
+single-cycle runs, as recorded in the run configurations, so the two curves
+differ in restart rate as well as in schedule; the matched-rate
+$(\alpha_0=0.2)$ snapshot point at $B=300$ is 22.53\% (Table~\ref{tab:ablation},
+Panel~B and Figure~\ref{fig:budget}). The snapshot ensemble reuses
+optimisation state across cycles; the single-cycle baseline trains each member
+from scratch for $B/6$ epochs.}
+\label{tab:budget}
+\footnotesize
+\input{tables/ablation_budget}
+\end{table}
+
+\paragraph{Distillation hyperparameters.}
+The temperature controls how much of the teacher's tail distribution reaches
+the student; the loss weight controls the balance between dark knowledge and
+the hard label. The original work found that intermediate temperatures work
+best when the student is much smaller than the teacher, because the very
+negative logits are noisy and the student cannot fit them. We test
+$T\in\{1,2,4,8,16\}$ and $\gamma\in\{0.1,0.3,0.5,0.7,0.9\}$ and report the
+selected configuration by validation top-1, not by test top-1.
+Tables~\ref{tab:temperature} and~\ref{tab:gamma} report the sweeps.
+
+Validation selects $T=8$ (70.36\% val) and $\gamma=0.5$ (69.58\% val). The
+temperature sweep is the more decisive one: error falls monotonically from
+33.88\% at $T=1$ to 32.53\% at $T=2$, 31.17\% at $T=4$, and 29.89\% at
+both $T=8$ and $T=16$. The high-temperature regime is therefore essential for
+this very small student, exactly as the dark-knowledge argument predicts:
+sharp one-hot-like targets dominate at low $T$, while the soft tail carries
+the useful class-similarity information. $T=16$ matches $T=8$ in accuracy but
+has better NLL (1.312 versus 1.429) and ECE (14.83\% versus 16.57\%), so if
+calibration mattered more than raw accuracy we would select $T=16$.
+
+This sweep also explains part of the capacity gap reported in
+Section~\ref{sec:kd-results}. The $T=4$ baseline in Table~\ref{tab:temperature}
+is exactly the Wide-ResNet-32-4 single-KD ResNet-20 run that was 31.17\%
+(worse than the DenseNet-40 student at 29.98\%), yet the same teacher--student
+pair reaches 29.89\% at $T=8$ and $T=16$---matching or slightly beating the
+DenseNet-40 student at the nominal $T=4$. At fixed nominal hyperparameters a
+larger, sharper teacher therefore hurts a compact student partly because its
+target distribution is too sharp for the chosen temperature. The capacity gap
+is real, but a measurable component of it is a temperature/sharpness mismatch
+that higher distillation temperature substantially mitigates, and the
+teacher-specific temperature should be tuned before attributing the whole gap
+to student capacity.
+
+The loss-weight sweep is flatter and exposes a validation--test tension.
+Validation prefers $\gamma=0.5$, but the best test error is at $\gamma=0.3$
+(30.51\%), and the nominal $\gamma=0.9$ is worst (31.17\%). The differences
+among $0.3$--$0.7$ are small; the robust conclusion is that a substantial hard
+label term is needed and that the nominal strongly-KD setting is not optimal
+for the ResNet-20 student. We report both the validation-selected and
+test-best settings rather than hiding the disagreement.
+
+\begin{table}[htbp]
+\centering
+\caption{KD temperature sweep with a Wide-ResNet-32-4 teacher and a
+ResNet-20 student at $\gamma=0.9$, 200 epochs. $T=4$ is the Phase-2 baseline
+row.}
+\label{tab:temperature}
+\footnotesize
+\input{tables/ablation_temperature}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{KD loss-weight sweep with a Wide-ResNet-32-4 teacher and a ResNet-20
+student at $T=4$, 200 epochs. $\gamma=0.9$ is the Phase-2 baseline row.}
+\label{tab:gamma}
+\footnotesize
+\input{tables/ablation_gamma}
+\end{table}
+
+\paragraph{Controls and confounds.}
+Three controls protect the ablations against common confounds. First, all
+runs use the same 45k/5k split and the same augmentation, so a change in the
+number of cycles is not confounded with a change in the effective training
+set. Second, the single-cycle baseline matches the snapshot ensemble in
+total budget and number of members, isolating the effect of reusing
+optimisation state. Third, the no-cycle baseline matches the number of
+snapshots and the total budget, isolating the effect of the cyclic schedule.
+The main comparisons are single-seed because the GPU budget is fixed; the
+three-seed true ensemble quantifies single-model variance, and differences
+below roughly one point are treated as inconclusive rather than as reliable
+effects.
+
+% =====================================================================
+\section{Proposed Modifications}
+\label{sec:modifications}
+
+The diagnostics motivate three simple modifications, each targeting a
+specific failure mode from Section~\ref{sec:diversity}. We state the hypothesis
+and falsification criterion for each so that a negative result is informative.
+
+\subsection{Snapshot-Aware Aggregation of Teacher Targets}
+\label{sec:mod-aggregation}
+
+The baseline teacher is the uniform average of snapshot softmaxes in
+Equation~\eqref{eq:teacher-ensemble}, which trusts every snapshot equally even
+though early cycles are weaker and members can disagree sharply on individual
+samples. We compare four rules on the same saved ensemble.
+
+\paragraph{(a) Uniform probability average.}
+The baseline:
+\begin{equation}
+  p_t^{(T)}(x) = \frac{1}{m}\sum_{i=1}^{m} p_i^{(T)}(x).
+  \label{eq:agg-uniform}
+\end{equation}
+
+\paragraph{(b) Logit average (geometric mean).}
+Average the logits before the softmax:
+\begin{equation}
+  p_t^{(T)}(x) =
+  \softmax\!\left(\frac{1}{m}\sum_{i=1}^{m}\frac{z_i(x)}{T}\right).
+  \label{eq:agg-logit}
+\end{equation}
+This is the geometric mean of the member distributions and is more sensitive
+to a single confident member than the arithmetic mean.
+
+\paragraph{(c) Validation-accuracy weighting.}
+Assign each snapshot a global weight proportional to its validation accuracy
+$a_i$:
+\begin{equation}
+  p_t^{(T)}(x) =
+  \sum_{i=1}^{m}\frac{a_i}{\sum_{j=1}^{m}a_j}\,p_i^{(T)}(x).
+  \label{eq:agg-val}
+\end{equation}
+This down-weights weak early cycles but cannot adapt per sample.
+
+\paragraph{(d) Sample-adaptive inverse-entropy weighting.}
+Weight each snapshot on each sample by its confidence, measured by the
+negative entropy of its predictive distribution:
+\begin{equation}
+  w_i(x) =
+  \frac{\exp\!\left(-H\!\left(p_i^{(T)}(x)\right)/\tau\right)}
+       {\sum_{j=1}^{m}\exp\!\left(-H\!\left(p_j^{(T)}(x)\right)/\tau\right)},
+  \qquad
+  p_t^{(T)}(x) = \sum_{i=1}^{m} w_i(x)\,p_i^{(T)}(x),
+  \label{eq:agg-entropy}
+\end{equation}
+where $H(p)=-\sum_c p_c\log p_c$ and $\tau>0$ is a temperature. The
+motivation is that a confident snapshot should dominate where another is
+uncertain. The hypothesis is that inverse-entropy weighting improves the
+student, particularly on intra-superclass confusions; the falsification
+criterion is a validation-top-1 difference within seed noise for all
+teachers.
+
+\subsection{Per-Snapshot Logit Standardization and Decoupled KD}
+\label{sec:mod-dkd}
+
+Snapshots from different cycles can have different logit scales, so a fixed
+$T$ may let one member dominate the average. We test per-snapshot, per-sample
+standardisation before temperature scaling:
+\begin{equation}
+  \tilde{z}_i(x) = \frac{z_i(x)-\mu_i(x)}{\sigma_i(x)},
+  \qquad
+  \mu_i(x)=\frac{1}{C}\sum_{c=1}^{C}z_{i,c}(x),
+  \qquad
+  \sigma_i(x)=\operatorname{std}_c\!\left(z_i(x)\right),
+  \label{eq:logit-standard}
+\end{equation}
+after which the standardized logits are temperature-scaled and averaged as
+usual. Standardisation makes the ensemble a statement about relative class
+preferences rather than absolute confidence.
+
+We combine this with decoupled knowledge distillation \citep{zhao2022dkd}.
+DKD splits the teacher distribution into a binary target-class distribution
+$b_t^{(T)}=[p_t^{(T)}(y),\,1-p_t^{(T)}(y)]$ and a renormalised non-target
+distribution $\hat{p}_t^{(T)}$ over the remaining classes. The objective is
+\begin{equation}
+  \mathcal{L}_{\mathrm{DKD}}
+  =
+  (1-\alpha-\beta)\,\CE\!\left(y,\softmax(z_s)\right)
+  +
+  \alpha\,\mathcal{L}_{\mathrm{TCKD}}
+  +
+  \beta\,\mathcal{L}_{\mathrm{NCKD}},
+  \label{eq:dkd}
+\end{equation}
+with
+\begin{equation}
+  \mathcal{L}_{\mathrm{TCKD}}
+  =
+  T^{2}\,\KL\!\left(b_t^{(T)}\,\middle\|\,b_s^{(T)}\right),
+  \qquad
+  \mathcal{L}_{\mathrm{NCKD}}
+  =
+  T^{2}\,\KL\!\left(\hat{p}_t^{(T)}\,\middle\|\,\hat{p}_s^{(T)}\right).
+  \label{eq:tckd-nckd}
+\end{equation}
+TCKD transfers whether the target class is correct; NCKD transfers dark
+knowledge among non-target classes.  We use
+$(\alpha,\beta)\in\{(0.45,0.45),(0.225,0.675)\}$, both of which keep the
+cross-entropy weight $1-\alpha-\beta=0.1$ equal to the standard KD baseline's
+$1-\gamma$; the two settings therefore differ only in how the soft-target
+budget is split between target and non-target classes. The hypothesis is that snapshot ensembles
+carry most useful signal in NCKD and that decoupling improves the student over
+the single KL objective. The falsification criterion is that the best DKD
+configuration does not outperform standard KD on validation top-1 for any
+teacher.
+
+\subsection{Output-Space Ensembling versus Weight-Space Averaging}
+\label{sec:mod-swa}
+
+SWA averages weights along a learning-rate tail and then recomputes
+BatchNorm statistics \citep{izmailov2018swa}:
+\begin{equation}
+  \theta_{\mathrm{SWA}} = \frac{1}{K}\sum_{k=1}^{K}\theta_k.
+  \label{eq:swa}
+\end{equation}
+The averaged model has single-network inference cost and one-run training
+cost, but produces one model rather than $M$ outputs. We compare (i) the
+snapshot ensemble (one run, $m$ passes), (ii) a single snapshot (one run, one
+pass), (iii) SWA from a cyclic or constant tail (one run, one pass), and (iv)
+snapshot-ensemble KD into a compact student (teacher run plus student run, one
+pass). The hypothesis is that SWA is competitive with a single snapshot but
+cannot match the output ensemble when snapshots lie in distinct basins, whereas
+KD can approach the ensemble at a fraction of inference cost. Results are in
+Table~\ref{tab:modifications} and Figure~\ref{fig:pareto}.
+
+Table~\ref{tab:modifications} reports the completed rows. Uniform probability
+averaging is the baseline, and because every modification below it uses cached
+clean-image targets, the correct reference is the cached uniform control
+(30.15\%), not the on-the-fly arm (29.45\%). Against that like-for-like
+baseline, decoupled KD is the best objective: 29.97--29.98\% error (0.18
+points better) with better NLL and ECE (ECE 13.30\% at the NCKD-heavy setting
+versus 15.87\% for the cached baseline). Logit standardisation also improves
+error slightly (30.06\%, 0.09 points) but catastrophically worsens calibration
+(ECE 34.57\% versus 15--17\% for the other rules): removing the logit norm
+removes exactly the confidence information that calibration depends on.
+Validation weighting reaches 30.21\%, which is 0.06 points \emph{worse} than
+the cached uniform baseline---a tie at this precision---and worse than logit
+standardisation; it beats only logit averaging (31.00\%) and inverse-entropy
+weighting (30.47\%). Validation weighting is therefore not the strongest pure
+target rule: it does not beat uniform probability averaging, and the
+per-sample inverse-entropy rule does not help either. Combining logit
+standardisation with DKD does not recover the calibration loss (30.64\% error,
+ECE 25.21\%), so the two modifications do not compose mechanically. Across all
+of these, the on-the-fly uniform baseline (29.45\%) remains the strongest
+ResNet-20 run: teacher augmentation alignment is worth more than any
+target-rule modification tested here.
+
+The SWA baseline behaves as predicted. Averaging the last 51 epochs of a
+cyclic run gives a single DenseNet-40 at 24.79\% error (NLL 1.047, ECE
+11.32\%), substantially better than the step-decay single model (26.19\%)
+but clearly worse than the six-snapshot output ensemble (22.53\%). Weight
+averaging therefore captures some of the flat-minimum benefit of the cyclic
+tail but cannot recover the complementary errors that output-space averaging
+exploits. The SWA-trained KD student reaches 30.04\% error (NLL 1.398, ECE
+15.91\%), 0.11 points better than the cached baseline and slightly worse than
+the best DKD student (29.97\%); the teacher-target rule and the target-delivery
+protocol, not the student optimiser, remain the main levers. In summary,
+against the like-for-like cached baseline DKD improves by 0.18 points, SWA KD
+by 0.11, and logit standardisation by 0.09, while validation weighting is 0.06
+points worse and logit/inverse-entropy averaging are 0.85/0.32 points worse.
+None of these approaches the 0.70-point cost of abandoning on-the-fly teacher
+targets, which is why the on-the-fly uniform-probability baseline (29.45\%)
+remains the strongest overall run.
+
+\begin{table}[htbp]
+\centering
+\caption{Modification results with the DenseNet-40 snapshot-ensemble teacher
+and ResNet-20 student, 200 epochs, $T=4$. ``Aggregation'' rows vary only the
+teacher-target rule; ``DKD'' rows vary the student loss; ``SWA'' rows are the
+one-model weight-space baseline and the SWA-trained student. The
+\emph{Targets} column states whether teacher probabilities were computed on
+the student's augmented mini-batch (on-the-fly) or read from the precomputed
+clean-image cache (cached). Every modification row is cached, so the
+like-for-like reference is the cached uniform baseline (30.15\%), not the
+on-the-fly arm (29.45\%). Configurations are fixed by validation top-1, not by
+test error.}
+\label{tab:modifications}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\input{tables/modifications}}
+\end{table}
+
+\subsection{Expected Outcomes and Falsification}
+\label{sec:mod-hypotheses}
+
+The study is informative under either outcome. If inverse-entropy weighting
+and standardisation improve every teacher, unequal member quality and scale
+mismatch are the main bottleneck; if DKD improves the student but aggregation
+does not, the student objective is the bottleneck; if nothing improves, the
+reproduced pipeline is already close to what these simple interventions can
+achieve on CIFAR-100. We pre-register these interpretations to avoid post-hoc
+rationalisation.
+
+% =====================================================================
+\section{Efficiency and Deployment Tradeoffs}
+\label{sec:efficiency}
+
+The practical case rests on a three-way tradeoff between training cost,
+inference cost, and accuracy. Table~\ref{tab:cost} reports the measured cost
+model, with parameter counts, MACs, latency, and peak memory read from the
+benchmark artifacts. Training cost is in epochs, inference cost in forward
+passes per image, and memory in peak inference allocation.
+
+\begin{table}[htbp]
+\centering
+\caption{Cost model and measured efficiency. Parameter counts, multiply--
+accumulate operations (MACs), latency, and peak memory are measured on the
+RTX 4060 Laptop (PyTorch 2.14.1+cu130, bfloat16 autocast, 20 warm-up
+iterations, 500 timed runs at batch 1 and 200 at batch 64). The benchmark's
+\texttt{torch.utils.flop\_counter} counts one multiply--accumulate as two FLOPs,
+so we report MACs throughout and state the convention explicitly:
+$\text{FLOPs}=2\times\text{MACs}$. Table~\ref{tab:architectures}, this table,
+and Figure~\ref{fig:pareto} therefore all use the same MAC convention.}
+\label{tab:cost}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\input{tables/efficiency}}
+\end{table}
+
+The measured single-model latencies at batch 1 are 5.01\,ms for DenseNet-40,
+3.96\,ms for Wide-ResNet-32-4, 11.73\,ms for DenseNet-100, 1.97\,ms for
+ResNet-20, and 4.34\,ms for MobileNetV2. A six-snapshot DenseNet-40 ensemble
+therefore costs about 30\,ms per image at batch 1, 15.3 times the ResNet-20
+student; at batch 64 the ratio is about 30 times (61.2\,ms versus 2.03\,ms).
+The DenseNet-100 teacher costs 164\,ms per batch of 64, roughly 80 times the
+student. The parameter reduction is $1.10\mathrm{M}\to0.28\mathrm{M}$
+(3.9 times) for DenseNet-40 and $28.28\mathrm{M}\to0.28\mathrm{M}$ (101
+times) for DenseNet-100. These ratios, rather than absolute milliseconds, are
+the deployment-relevant quantities.
+
+Figure~\ref{fig:pareto} places the methods on an accuracy-versus-cost plane,
+using parameters and MACs as hardware-independent axes and reporting latency
+and peak memory separately. The frontier contains methods not dominated in
+both accuracy and cost. Three clusters are visible. The KD students dominate
+the scratch students at identical parameter count and identical inference
+MACs: ResNet-20 moves from 33.74\% to 29.45\% and MobileNetV2 from 31.30\%
+to 26.96\% without changing the deployed model. The output ensembles are the
+most accurate points but pay $m$ forward passes: the six-snapshot DenseNet-40
+ensemble reaches 22.53\% at six times the MACs of the single model, and the
+three-seed true ensemble reaches 21.95\% at three times the cost. SWA sits at
+the single-model cost and improves DenseNet-40 from 26.19\% to 24.79\%, but
+it does not reach the output ensemble.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_efficiency_pareto.png}
+\caption{Accuracy--efficiency frontier. Hardware-independent axes (parameters
+and MACs; $\text{FLOPs}=2\times\text{MACs}$) are primary; measured latency and
+peak memory are reported separately because they depend on the benchmarking
+environment. The right panel uses the same MAC convention as
+Table~\ref{tab:cost}.}
+\label{fig:pareto}
+\end{figure}
+
+Three caveats apply. Latency depends on GPU, driver, PyTorch version,
+precision, batch size, and \texttt{torch.compile}, so we emphasise relative
+speedups within one benchmark session. Batch-1 latency is dominated by launch
+overhead, which is why batch 64 is also reported. Peak memory depends on the
+allocator and batch size; the benchmark fixes both and records them. A
+snapshot ensemble suits scarce training compute but abundant inference
+compute; a distilled student suits tight latency or memory; SWA suits a
+single-model requirement with a fixed training budget.
+
+% =====================================================================
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This report studied Snapshot Ensembling and Knowledge Distillation as two
+halves of one cost-reduction strategy: cyclic restarts remove the training
+multiplier of an ensemble, and distillation removes its inference multiplier.
+We reproduce the DenseNet-40 and Wide-ResNet-32-4 snapshot protocols on
+CIFAR-100 under a fixed budget and a 45k/5k split, evaluate the compact-student
+matrix and low-data regime, and analyse ensemble-size scaling, prediction
+diversity, calibration, parameter-space interpolation, and an
+intra-/inter-superclass error decomposition. The DenseNet-100 teacher is
+compute-limited by the 8\,GB device and is reported as scaling evidence rather
+than as a full reproduction.
+
+The main empirical findings are summarised as follows. For reproduction, the
+step-decay DenseNet-40 reaches 26.19\% test error ($\Delta=+1.77$ points), the
+six-snapshot $\alpha_0=0.1$ ensemble reaches 24.16\% ($\Delta=+0.82$), and the
+$\alpha_0=0.2$ ensemble reaches 22.53\% ($\Delta=+0.60$); the last-$m$ curve
+falls from 25.89\% to 22.53\%, with NLL 1.137$\to$0.862 and ECE
+12.53\%$\to$2.84\%. The ensemble gate therefore passes for the DenseNet-40
+workhorse, although the single model lies outside the one-point tolerance.
+For diversity, the cyclic snapshots have mean pairwise correlation 0.892 and
+disagree on 21.4\% of test images; the oracle reaches 86.90\% top-1, of which
+the ensemble captures 3.36 points. The ensemble reduces both
+intra-superclass errors (942$\to$852) and inter-superclass errors
+(1677$\to$1401), with the larger relative reduction on the latter. The
+no-cycle ensemble is instructive: its all-pairs correlation is lower (0.823)
+but its last-three correlation is 0.965 and its gain only 1.38 points,
+because its early snapshots are weak; diversity must come from competent
+members. Wide-ResNet-32-4 reproduces the full ordering within 0.9 points
+(single 23.24\%, snapshots 21.27\% and 20.69\%, no-cycle 22.52\%,
+single-cycle 21.50\%). The budget ablation showed a crossover between
+snapshot and single-cycle ensembles near $B=180$, but that sweep compares
+snapshot runs at $\alpha_0=0.1$ with single-cycle runs at $\alpha_0=0.2$; at
+matched $\alpha_0=0.2$ and $B=300$ the snapshot ensemble is better
+(22.53\% versus 23.61\%), so the crossover is conditional on the restart-rate
+mismatch and the robust part of the budget story is the large low-budget
+advantage (28.18\% versus 34.41\% at $B=60$). Parameter-space barriers under
+raw interpolation (up to 84\% for the cyclic ensemble) disappear after
+BatchNorm recomputation (all paths 26--35\%), so the usual barrier plot
+overstates basin separation.
+The KD verdict is positive but conditional. ResNet-20 improves from 33.74\%
+(scratch) to 29.98\% (single DenseNet-40 KD) and 29.45\% (on-the-fly
+snapshot-ensemble KD), and the ensemble teacher also improves calibration
+(ECE 16.56\% to 13.93\%). MobileNetV2 improves strongly with a single
+DenseNet-40 teacher (31.30\% to 26.96\%), but its cached ensemble-KD row is
+1.00 point worse than the on-the-fly single-KD row despite better NLL and ECE,
+and the more accurate Wide-ResNet teacher is consistently worse for both
+students. Part of that capacity gap is a temperature/sharpness mismatch: at
+the fixed nominal $T=4$, $\gamma=0.9$ the Wide-ResNet single-KD ResNet-20 is
+31.17\%, but raising $T$ to 8 or 16 brings the same run to 29.89\%, matching
+the DenseNet-40 student at $T=4$. The target-delivery protocol also matters:
+on-the-fly DenseNet-40 targets reach 29.45\%, while the cached clean-image
+control reaches 30.15\%, and the like-for-like cached capacity ordering is
+30.15\% (DenseNet-40) $\rightarrow$ 30.53\% (Wide-ResNet-32-4) $\rightarrow$
+30.97\% (DenseNet-100). The benefit therefore depends on the teacher--student
+pair, the target-delivery protocol, and the distillation temperature, not on
+teacher accuracy alone.
+
+The modification verdict is also mixed. Against the like-for-like cached
+uniform baseline (30.15\%), decoupled KD is the best cached-target student
+objective (29.97--29.98\% error, ECE 13.30--15.01\%), logit standardisation
+improves error by 0.09 points while catastrophically worsening calibration
+(ECE 34.57\%), and validation weighting (30.21\%) is essentially tied with the
+baseline (0.06 points worse) and worse than logit standardisation. SWA gives
+the best one-model teacher (24.79\%) but its KD student (30.04\%) is only
+competitive with DKD. The on-the-fly uniform baseline (29.45\%) remains the
+strongest overall ResNet-20 run, so no tested target-rule modification beats
+preserving teacher--student augmentation alignment. The cached-target frontier
+is therefore improved by DKD, not by validation weighting, and the largest
+single effect remains target delivery.
+
+Several limitations qualify the conclusions. The study uses one dataset and
+one 45k/5k split; CIFAR-100 is small enough that seed variance matters, and
+absolute errors are not directly comparable to the 50k-image numbers. An
+implementation audit also caught an SWA averaging bug: the first version
+divided the current weights by the accumulation count instead of dividing the
+accumulated sum, shrinking all weights by roughly the number of averaged
+epochs and producing 1\% accuracy. Both SWA arms were rerun after the fix, and
+all SWA numbers in this report come from the corrected runs. The DenseNet-100
+teacher used batch size 32 and a reduced 150-epoch budget, which changes
+optimisation dynamics and prevents a literal comparison with the published
+300-epoch DenseNet-100 error. Efficiency results are tied to one GPU and
+software stack, and the modifications test specific hypotheses rather than
+searching the full objective space.
+
+Future work can extend the study in four directions: repeat key comparisons
+across seeds and across CIFAR-10/Tiny ImageNet; develop a theory of
+output-space averaging for temperature-scaled softmaxes that predicts when
+standardisation helps; combine snapshots with pruning or quantisation; and
+design a calibration-aware KD objective that matches the teacher's confidence
+profile rather than only its ranking.
+
+% =====================================================================
+% References
+% =====================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,522 @@
+{
+  "temperature_sweep": [
+    {
+      "run_id": "p4_kd_wrn_rn20_T1",
+      "val_top1": 66.18,
+      "test_top1": 66.14,
+      "test_error": 33.879999999999995,
+      "test_nll": 1.4755783146143224,
+      "test_ece": 16.018496521399726,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_T1",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 1.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "temperature": 1
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_T2",
+      "val_top1": 67.42,
+      "test_top1": 67.49000000000001,
+      "test_error": 32.53,
+      "test_nll": 1.799476113453103,
+      "test_ece": 20.078096520237057,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_T2",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 2.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "temperature": 2
+    },
+    {
+      "run_id": "p2_rn20_kd_wrn",
+      "val_top1": 69.3,
+      "test_top1": 68.8,
+      "test_error": 31.169999999999998,
+      "test_nll": 1.5823847778066364,
+      "test_ece": 18.28208218739341,
+      "config": {
+        "run_id": "p2_rn20_kd_wrn",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "temperature": 4
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_T8",
+      "val_top1": 70.38,
+      "test_top1": 70.07,
+      "test_error": 29.89,
+      "test_nll": 1.428619028392524,
+      "test_ece": 16.574307902922996,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_T8",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 8.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "temperature": 8
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_T16",
+      "val_top1": 69.94,
+      "test_top1": 70.12,
+      "test_error": 29.89,
+      "test_nll": 1.3116956219558031,
+      "test_ece": 14.829378145006764,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_T16",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 16.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "temperature": 16
+    }
+  ],
+  "gamma_sweep": [
+    {
+      "run_id": "p4_kd_wrn_rn20_g01",
+      "val_top1": 68.60000000000001,
+      "test_top1": 68.62,
+      "test_error": 31.430000000000003,
+      "test_nll": 1.5016641032853761,
+      "test_ece": 15.930259162707777,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_g01",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.1,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "gamma": 0.1
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_g03",
+      "val_top1": 68.66,
+      "test_top1": 69.47,
+      "test_error": 30.509999999999998,
+      "test_nll": 1.49372545827468,
+      "test_ece": 16.863170824510863,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_g03",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.3,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "gamma": 0.3
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_g05",
+      "val_top1": 69.52000000000001,
+      "test_top1": 69.22,
+      "test_error": 30.81,
+      "test_nll": 1.5357645677648848,
+      "test_ece": 17.606671750463786,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_g05",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.5,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "gamma": 0.5
+    },
+    {
+      "run_id": "p4_kd_wrn_rn20_g07",
+      "val_top1": 69.04,
+      "test_top1": 69.03,
+      "test_error": 30.959999999999997,
+      "test_nll": 1.5542515273095003,
+      "test_ece": 18.02474549348434,
+      "config": {
+        "run_id": "p4_kd_wrn_rn20_g07",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.7,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "gamma": 0.7
+    },
+    {
+      "run_id": "p2_rn20_kd_wrn",
+      "val_top1": 69.3,
+      "test_top1": 68.8,
+      "test_error": 31.169999999999998,
+      "test_nll": 1.5823847778066364,
+      "test_ece": 18.28208218739341,
+      "config": {
+        "run_id": "p2_rn20_kd_wrn",
+        "student_arch": "resnet20",
+        "teacher_run_ids": [
+          "p1_wrn_single_s200"
+        ],
+        "teacher_labels": [
+          "p1_wrn_single_s200"
+        ],
+        "regime": "single_kd",
+        "epochs": 200,
+        "batch_size": 64,
+        "lr": 0.1,
+        "weight_decay": 0.0001,
+        "momentum": 0.9,
+        "nesterov": true,
+        "temperature": 4.0,
+        "gamma": 0.9,
+        "aggregation": "prob",
+        "dkd_alpha": 0.0,
+        "dkd_beta": 0.0,
+        "tau": 1.0,
+        "seed": 0,
+        "val_fraction": 0.1,
+        "num_workers": 6,
+        "amp": true,
+        "compile": true,
+        "train_fraction": 1.0,
+        "teacher_selection": "single",
+        "teacher_cache_path": "",
+        "swa_start": 0,
+        "eval_every": 5,
+        "notes": ""
+      },
+      "gamma": 0.9
+    }
+  ],
+  "best_temperature": {
+    "run_id": "p4_kd_wrn_rn20_T8",
+    "val_top1": 70.38,
+    "test_top1": 70.07,
+    "test_error": 29.89,
+    "test_nll": 1.428619028392524,
+    "test_ece": 16.574307902922996,
+    "config": {
+      "run_id": "p4_kd_wrn_rn20_T8",
+      "student_arch": "resnet20",
+      "teacher_run_ids": [
+        "p1_wrn_single_s200"
+      ],
+      "teacher_labels": [
+        "p1_wrn_single_s200"
+      ],
+      "regime": "single_kd",
+      "epochs": 200,
+      "batch_size": 64,
+      "lr": 0.1,
+      "weight_decay": 0.0001,
+      "momentum": 0.9,
+      "nesterov": true,
+      "temperature": 8.0,
+      "gamma": 0.9,
+      "aggregation": "prob",
+      "dkd_alpha": 0.0,
+      "dkd_beta": 0.0,
+      "tau": 1.0,
+      "seed": 0,
+      "val_fraction": 0.1,
+      "num_workers": 6,
+      "amp": true,
+      "compile": true,
+      "train_fraction": 1.0,
+      "teacher_selection": "single",
+      "teacher_cache_path": "",
+      "swa_start": 0,
+      "eval_every": 5,
+      "notes": ""
+    },
+    "temperature": 8
+  },
+  "best_gamma": {
+    "run_id": "p4_kd_wrn_rn20_g05",
+    "val_top1": 69.52000000000001,
+    "test_top1": 69.22,
+    "test_error": 30.81,
+    "test_nll": 1.5357645677648848,
+    "test_ece": 17.606671750463786,
+    "config": {
+      "run_id": "p4_kd_wrn_rn20_g05",
+      "student_arch": "resnet20",
+      "teacher_run_ids": [
+        "p1_wrn_single_s200"
+      ],
+      "teacher_labels": [
+        "p1_wrn_single_s200"
+      ],
+      "regime": "single_kd",
+      "epochs": 200,
+      "batch_size": 64,
+      "lr": 0.1,
+      "weight_decay": 0.0001,
+      "momentum": 0.9,
+      "nesterov": true,
+      "temperature": 4.0,
+      "gamma": 0.5,
+      "aggregation": "prob",
+      "dkd_alpha": 0.0,
+      "dkd_beta": 0.0,
+      "tau": 1.0,
+      "seed": 0,
+      "val_fraction": 0.1,
+      "num_workers": 6,
+      "amp": true,
+      "compile": true,
+      "train_fraction": 1.0,
+      "teacher_selection": "single",
+      "teacher_cache_path": "",
+      "swa_start": 0,
+      "eval_every": 5,
+      "notes": ""
+    },
+    "gamma": 0.5
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "members": [
+    "p1_dn40_single_s300",
+    "p1_dn40_true_s300_seed1",
+    "p1_dn40_true_s300_seed2"
+  ],
+  "curve": [
+    {
+      "m": 1,
+      "error": 26.19
+    },
+    {
+      "m": 2,
+      "error": 23.35
+    },
+    {
+      "m": 3,
+      "error": 21.95
+    }
+  ]
+}

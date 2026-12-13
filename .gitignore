@@ -1,0 +1,100 @@
+# ===========================================================================
+# Python
+# ===========================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+wheels/
+*.egg-info/
+.eggs/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+.venv*/
+
+# ===========================================================================
+# Environment / secrets
+# ===========================================================================
+.env
+.env.*
+!.env.example
+
+# ===========================================================================
+# Project artifacts (large binaries / generated data)
+# ===========================================================================
+data/
+checkpoints/
+runs/
+external/
+logs/
+
+# Cached tensors, teacher logits and model weights
+results/teacher_logits/
+results/**/*.npz
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.onnx
+
+# ===========================================================================
+# LaTeX build artifacts (any deck: beamer/, report/, slides/, templates)
+# ===========================================================================
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*-blx.bib
+*.ilg
+*.ind
+*.idx
+*.spl
+*.xdv
+*.dvi
+
+# ===========================================================================
+# Superseded deck/template material (kept locally, not versioned)
+# ===========================================================================
+# HUST theme copies: the 720p edition and the HD edition used to build decks
+beamer_template/
+beamer_template_hd/
+
+# Previous presentation deck, superseded by beamer/
+slides/
+
+# ===========================================================================
+# OS / editor
+# ===========================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/

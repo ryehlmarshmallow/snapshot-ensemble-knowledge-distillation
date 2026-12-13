@@ -1,0 +1,21 @@
+\begin{tabular}{@{}llcrrrr@{}}
+\toprule
+Student & Supervision & Targets & Test error (\%) & Top-5 acc. (\%) & NLL & ECE (\%) \\
+\midrule
+ResNet-20 & Scratch & -- & 33.74 & 89.45 & 1.481 & 15.47 \\
+ResNet-20 & Single-KD DenseNet-40 & on-the-fly & 29.98 & 91.25 & 1.492 & 16.56 \\
+ResNet-20 & Snapshot-KD DenseNet-40 & on-the-fly & 29.45 & 92.49 & 1.238 & 13.93 \\
+ResNet-20 & Snapshot-KD DenseNet-40 (static-cache control) & cached & 30.15 & 91.99 & 1.393 & 15.87 \\
+ResNet-20 & Single-KD WRN-32-4 & on-the-fly & 31.17 & 90.99 & 1.582 & 18.28 \\
+ResNet-20 & Snapshot-KD WRN-32-4 & cached & 30.53 & 91.13 & 1.681 & 18.75 \\
+ResNet-20 & Single-KD DenseNet-100 & cached & 31.39 & 90.86 & 1.737 & 19.63 \\
+ResNet-20 & Snapshot-KD DenseNet-100 & cached & 30.97 & 91.40 & 1.665 & 19.12 \\
+MobileNetV2 & Scratch & -- & 31.30 & 90.68 & 1.408 & 15.13 \\
+MobileNetV2 & Single-KD DenseNet-40 & on-the-fly & 26.96 & 92.86 & 1.376 & 16.11 \\
+MobileNetV2 & Snapshot-KD DenseNet-40 & cached & 27.96 & 92.99 & 1.201 & 14.14 \\
+MobileNetV2 & Single-KD WRN-32-4 & on-the-fly & 27.86 & 91.84 & 1.512 & 17.63 \\
+MobileNetV2 & Snapshot-KD WRN-32-4 & cached & 29.34 & 91.53 & 1.608 & 18.58 \\
+MobileNetV2 & Single-KD DenseNet-100 & cached & 29.48 & 91.66 & 1.630 & 18.78 \\
+MobileNetV2 & Snapshot-KD DenseNet-100 & cached & 28.45 & 92.10 & 1.508 & 17.74 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Method & Reference (\%) & Ours (\%) & $\Delta$ (pp) & Params (M) \\
+\midrule
+DenseNet-40 & Single model & 24.42 & 26.19 & +1.77 & 1.10 \\
+DenseNet-40 & NoCycle ensemble & 24.63 & 25.28 & +0.65 & 1.10 \\
+DenseNet-40 & SingleCycle ensemble & 22.51 & 23.61 & +1.10 & 1.10 \\
+DenseNet-40 & Snapshot ($\alpha_0=0.1$) & 23.34 & 24.16 & +0.82 & 1.10 \\
+DenseNet-40 & Snapshot ($\alpha_0=0.2$) & 21.93 & 22.53 & +0.60 & 1.10 \\
+Wide-ResNet-32-4 & Single model & 23.55 & 23.24 & -0.31 & 7.42 \\
+Wide-ResNet-32-4 & NoCycle ensemble & 22.81 & 22.52 & -0.29 & 7.42 \\
+Wide-ResNet-32-4 & SingleCycle ensemble & 21.38 & 21.50 & +0.12 & 7.42 \\
+Wide-ResNet-32-4 & Snapshot ($\alpha_0=0.1$) & 21.26 & 21.27 & +0.01 & 7.42 \\
+Wide-ResNet-32-4 & Snapshot ($\alpha_0=0.2$) & 21.56 & 20.69 & -0.87 & 7.42 \\
+DenseNet-100 & Snapshot ($\alpha_0=0.1$, bs=32, $B=150$) & 17.41 & 18.93 & +1.52 & 28.28 \\
+\bottomrule
+\end{tabular}

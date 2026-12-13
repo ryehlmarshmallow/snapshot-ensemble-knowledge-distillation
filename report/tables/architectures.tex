@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+Model & Family & Configuration & Role & Parameters \\
+\midrule
+DenseNet-40 & DenseNet & $L=40$, $k=12$, no bottleneck & teacher; ablation workhorse & 1,100,476 \\
+Wide-ResNet-32-4 & Wide-ResNet & depth 32, widen factor 4 & medium teacher & 7,422,260 \\
+DenseNet-100 & DenseNet & $L=100$, $k=24$, no bottleneck & high-capacity teacher & 28,283,572 \\
+CIFAR ResNet-20 & ResNet & depth 20, widths 16/32/64 & compact residual student & 278,132 \\
+CIFAR MobileNetV2 & MobileNetV2 & width 1.0, stride-1 stem & cross-architecture student & 2,351,972 \\
+\bottomrule
+\end{tabular}

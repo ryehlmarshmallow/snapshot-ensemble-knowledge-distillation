@@ -1,0 +1,393 @@
+{
+  "run_id": "p1_dn40_nocycle_s300",
+  "arch": "densenet40",
+  "final_checkpoint": "final.pt",
+  "lambda_steps": 11,
+  "results": [
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.0,
+      "raw_error": 36.88,
+      "bn_recomputed_error": 34.56,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.1,
+      "raw_error": 43.44,
+      "bn_recomputed_error": 34.08,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.2,
+      "raw_error": 64.99000000000001,
+      "bn_recomputed_error": 33.06,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.30000000000000004,
+      "raw_error": 88.26,
+      "bn_recomputed_error": 32.45,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.4,
+      "raw_error": 96.72,
+      "bn_recomputed_error": 31.419999999999998,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.5,
+      "raw_error": 98.64,
+      "bn_recomputed_error": 30.490000000000002,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.6000000000000001,
+      "raw_error": 98.87,
+      "bn_recomputed_error": 29.42,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.7000000000000001,
+      "raw_error": 98.88,
+      "bn_recomputed_error": 28.42,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.8,
+      "raw_error": 98.77,
+      "bn_recomputed_error": 26.93,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 0.9,
+      "raw_error": 95.56,
+      "bn_recomputed_error": 25.83,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_01",
+      "lambda": 1.0,
+      "raw_error": 26.93,
+      "bn_recomputed_error": 26.76,
+      "weight_distance": 283.7742004394531
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.0,
+      "raw_error": 35.839999999999996,
+      "bn_recomputed_error": 33.32,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.1,
+      "raw_error": 39.22,
+      "bn_recomputed_error": 32.72,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.2,
+      "raw_error": 53.53,
+      "bn_recomputed_error": 31.52,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.30000000000000004,
+      "raw_error": 77.75999999999999,
+      "bn_recomputed_error": 30.55,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.4,
+      "raw_error": 93.22,
+      "bn_recomputed_error": 29.34,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.5,
+      "raw_error": 97.56,
+      "bn_recomputed_error": 28.51,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.6000000000000001,
+      "raw_error": 98.64,
+      "bn_recomputed_error": 27.47,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.7000000000000001,
+      "raw_error": 98.77,
+      "bn_recomputed_error": 26.76,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.8,
+      "raw_error": 98.50999999999999,
+      "bn_recomputed_error": 26.169999999999998,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 0.9,
+      "raw_error": 93.94,
+      "bn_recomputed_error": 25.88,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_02",
+      "lambda": 1.0,
+      "raw_error": 26.93,
+      "bn_recomputed_error": 26.75,
+      "weight_distance": 299.2471618652344
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.0,
+      "raw_error": 35.72,
+      "bn_recomputed_error": 31.52,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.1,
+      "raw_error": 36.9,
+      "bn_recomputed_error": 30.680000000000003,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.2,
+      "raw_error": 51.66,
+      "bn_recomputed_error": 29.98,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.30000000000000004,
+      "raw_error": 77.64,
+      "bn_recomputed_error": 29.32,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.4,
+      "raw_error": 92.7,
+      "bn_recomputed_error": 28.48,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.5,
+      "raw_error": 97.36,
+      "bn_recomputed_error": 27.639999999999997,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.6000000000000001,
+      "raw_error": 98.22999999999999,
+      "bn_recomputed_error": 26.87,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.7000000000000001,
+      "raw_error": 98.34,
+      "bn_recomputed_error": 26.25,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.8,
+      "raw_error": 98.24000000000001,
+      "bn_recomputed_error": 26.05,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 0.9,
+      "raw_error": 94.85,
+      "bn_recomputed_error": 26.02,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_03",
+      "lambda": 1.0,
+      "raw_error": 26.93,
+      "bn_recomputed_error": 26.76,
+      "weight_distance": 307.88671875
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.0,
+      "raw_error": 27.37,
+      "bn_recomputed_error": 27.41,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.1,
+      "raw_error": 27.169999999999998,
+      "bn_recomputed_error": 27.200000000000003,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.2,
+      "raw_error": 27.089999999999996,
+      "bn_recomputed_error": 26.950000000000003,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.30000000000000004,
+      "raw_error": 27.51,
+      "bn_recomputed_error": 26.889999999999997,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.4,
+      "raw_error": 27.800000000000004,
+      "bn_recomputed_error": 26.77,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.5,
+      "raw_error": 28.1,
+      "bn_recomputed_error": 26.66,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.6000000000000001,
+      "raw_error": 28.27,
+      "bn_recomputed_error": 26.52,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.7000000000000001,
+      "raw_error": 28.050000000000004,
+      "bn_recomputed_error": 26.58,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.8,
+      "raw_error": 27.6,
+      "bn_recomputed_error": 26.290000000000003,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 0.9,
+      "raw_error": 26.840000000000003,
+      "bn_recomputed_error": 26.66,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_04",
+      "lambda": 1.0,
+      "raw_error": 26.93,
+      "bn_recomputed_error": 26.650000000000002,
+      "weight_distance": 50.47350311279297
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.0,
+      "raw_error": 26.66,
+      "bn_recomputed_error": 26.810000000000002,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.1,
+      "raw_error": 26.740000000000002,
+      "bn_recomputed_error": 26.77,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.2,
+      "raw_error": 26.46,
+      "bn_recomputed_error": 26.93,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.30000000000000004,
+      "raw_error": 26.590000000000003,
+      "bn_recomputed_error": 26.840000000000003,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.4,
+      "raw_error": 26.6,
+      "bn_recomputed_error": 26.77,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.5,
+      "raw_error": 26.68,
+      "bn_recomputed_error": 26.919999999999998,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.6000000000000001,
+      "raw_error": 26.669999999999998,
+      "bn_recomputed_error": 26.71,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.7000000000000001,
+      "raw_error": 26.779999999999998,
+      "bn_recomputed_error": 26.619999999999997,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.8,
+      "raw_error": 26.76,
+      "bn_recomputed_error": 26.790000000000003,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 0.9,
+      "raw_error": 26.810000000000002,
+      "bn_recomputed_error": 26.8,
+      "weight_distance": 7.377847671508789
+    },
+    {
+      "snapshot": "snapshot_05",
+      "lambda": 1.0,
+      "raw_error": 26.93,
+      "bn_recomputed_error": 26.72,
+      "weight_distance": 7.377847671508789
+    }
+  ]
+}

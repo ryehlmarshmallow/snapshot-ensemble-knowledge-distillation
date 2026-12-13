@@ -1,0 +1,74 @@
+{
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_gb": 8.238792704,
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "precision": "bfloat16 autocast",
+    "batch_sizes": [
+      1,
+      64
+    ],
+    "repeats": {
+      "batch_1": 500,
+      "batch_64": 200
+    }
+  },
+  "models": [
+    {
+      "arch": "densenet40",
+      "label": "DenseNet-40 (k=12)",
+      "params": 1100476,
+      "flops_forward": 565916736,
+      "macs_forward": 282958368,
+      "latency_b1_ms": 5.009919881820679,
+      "latency_b64_ms": 10.201567649841309,
+      "throughput_b64_img_s": 6273.545615412897,
+      "inference_peak_vram_mb": 39.802734375
+    },
+    {
+      "arch": "wrn32_4",
+      "label": "Wide-ResNet-32-4",
+      "params": 7422260,
+      "flops_forward": 2144225280,
+      "macs_forward": 1072112640,
+      "latency_b1_ms": 3.95577609539032,
+      "latency_b64_ms": 8.442671775817871,
+      "throughput_b64_img_s": 7580.538684840689,
+      "inference_peak_vram_mb": 47.67529296875
+    },
+    {
+      "arch": "densenet100",
+      "label": "DenseNet-100 (k=24)",
+      "params": 28283572,
+      "flops_forward": 14531669376,
+      "macs_forward": 7265834688,
+      "latency_b1_ms": 11.73094367980957,
+      "latency_b64_ms": 164.09139251708984,
+      "throughput_b64_img_s": 390.02655177866507,
+      "inference_peak_vram_mb": 352.48974609375
+    },
+    {
+      "arch": "resnet20",
+      "label": "CIFAR ResNet-20",
+      "params": 278132,
+      "flops_forward": 81637888,
+      "macs_forward": 40818944,
+      "latency_b1_ms": 1.9711039662361145,
+      "latency_b64_ms": 2.0327999591827393,
+      "throughput_b64_img_s": 31483.66847947516,
+      "inference_peak_vram_mb": 11.06982421875
+    },
+    {
+      "arch": "mobilenetv2",
+      "label": "CIFAR MobileNetV2",
+      "params": 2351972,
+      "flops_forward": 49153024,
+      "macs_forward": 24576512,
+      "latency_b1_ms": 4.336544036865234,
+      "latency_b64_ms": 4.527103900909424,
+      "throughput_b64_img_s": 14137.073369829972,
+      "inference_peak_vram_mb": 23.56103515625
+    }
+  ]
+}

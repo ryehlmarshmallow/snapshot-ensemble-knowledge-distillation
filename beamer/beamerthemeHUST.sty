@@ -1,0 +1,374 @@
+%% beamerthemeHUST.sty -- HD edition
+%% HUST (Hanoi University of Science and Technology) Beamer background theme.
+%%
+%%   \usepackage[blue,169]{beamerthemeHUST}
+%%
+%% Options
+%%   blue | red          theme colour (default: red)
+%%   169  | 43           slide aspect (must match \documentclass aspectratio)
+%%
+%% The template is pure English by default: the cover author heading is the
+%% configurable \hustAuthorLabel (default: "Presented by:") and the \vn{...}
+%% helper below switches to the T5 encoding only for the Vietnamese names it
+%% wraps, so the surrounding document stays 100% English (T1) and needs no
+%% vietnam.sty.
+%%
+%% All backgrounds are the official HUST 2026 slide masters at 600 dpi (16:9,
+%% 8000x4500 px) and 500 dpi (4:3, 5000x3750 px). Nothing about the public API
+%% changed compared with the 720p edition: only the raster density went up
+%% (96 dpi -> 600/500 dpi) and the two branding overlays that used to be baked
+%% into the 720p bitmaps (the cover lockup + the "ONE LOVE. ONE FUTURE."
+%% tagline, and the "THANK YOU !" line) are now drawn as vector text so they
+%% stay sharp at any zoom level.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeHUST}[2026/12/13 HUST Beamer Theme HD, Made by Habee from FRC - FaMI Rebel Club]
+
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{calc}
+
+\newcommand{\hust@ratio}{43}
+\newcommand{\hust@colorname}{red}
+
+%% --- Brand palette -------------------------------------------------------
+%% Sampled from the official 2026 masters (600 dpi) and the brand guide.
+\definecolor{hustblueband}{HTML}{003366}   % 16:9 header band / dark pages
+\definecolor{hustredband}{HTML}{BF2135}    % red 16:9 header band / dark pages
+\definecolor{hustaccent}{HTML}{C02034}     % accent rule under the band
+\definecolor{hustgold}{HTML}{E59C0A}       % red-theme thick accent rule
+\definecolor{hustthankred}{HTML}{C00000}   % "THANK YOU !"
+\definecolor{hustprimary}{HTML}{ce1628}    % text accent (default)
+
+\DeclareOption{169}{\renewcommand{\hust@ratio}{169}}
+\DeclareOption{43}{\renewcommand{\hust@ratio}{43}}
+\DeclareOption{blue}{%
+	\renewcommand{\hust@colorname}{blue}%
+	\definecolor{hustprimary}{HTML}{005a8c}%
+}
+\DeclareOption{red}{%
+	\renewcommand{\hust@colorname}{red}%
+	\definecolor{hustprimary}{HTML}{ce1628}%
+}
+\ProcessOptions\relax
+
+%% --- Ratio dependent geometry -------------------------------------------
+%% Values in fractions of \paperwidth / \paperheight, measured pixel-exactly
+%% from the 720p reference renders of the official masters.
+\newif\ifhust@wide
+\ifx\hust@ratio\@nil\else\fi
+\edef\hust@ratio@a{169}
+\ifx\hust@ratio\hust@ratio@a
+	\hust@widetrue
+	\def\hust@taglineY{0.0806\paperheight}     % title tagline baseline
+	\def\hust@introTaglineY{0.0764\paperheight}
+	\def\hust@taglineTitleX{0.0430\paperwidth}
+	\def\hust@taglineIntroX{0.3617\paperwidth}
+	\def\hust@thankX{0.4680\paperwidth}
+	\def\hust@thankY{0.4792\paperheight}
+	\def\hust@thankW{0.4008\paperwidth}
+	\def\hust@logoX{0.0320\paperwidth}
+	\def\hust@logoY{0.8125\paperheight}
+\else
+	\hust@widefalse
+	\def\hust@taglineY{0.0542\paperheight}
+	\def\hust@introTaglineY{0.0556\paperheight}
+	\def\hust@taglineTitleX{0.0698\paperwidth}
+	\def\hust@taglineIntroX{0.3615\paperwidth}
+	\def\hust@thankX{0.4677\paperwidth}
+	\def\hust@thankY{0.4764\paperheight}
+	\def\hust@thankW{0.4271\paperwidth}
+	\def\hust@logoX{0.0320\paperwidth}
+	\def\hust@logoY{0.8125\paperheight}
+\fi
+\def\hust@taglineW{0.2775\paperwidth}
+\def\hust@logoH{0.1390\paperheight}
+
+%% --- Background assets ----------------------------------------------------
+%% File naming is unchanged from the 720p edition, so existing decks keep
+%% working untouched. Must stay fully expandable: it is used inside
+%% \includegraphics. \hustbg{end} serves both the "end" and "end-empty"
+%% roles, because the "THANK YOU !" line is drawn as vector text rather
+%% than baked into the bitmap.
+\newcommand{\hustbg}[1]{hust-\hust@colorname-\hust@ratio-#1.png}
+
+\graphicspath{{images/}}
+
+%% --- Layout hooks (unchanged API) ----------------------------------------
+\providecommand{\slideContentLeftMargin}{1.5cm}
+\providecommand{\slideContentRightMargin}{1cm}
+\providecommand{\slideContentTopPadding}{5cm}
+\ifdefined\hustHeaderHeight \else \def\hustHeaderHeight{2.2cm} \fi
+\def\slideContentBotMargin{3.5cm}
+
+\setbeamersize{
+	text margin left=\slideContentLeftMargin,
+	text margin right=\slideContentRightMargin
+}
+
+\setbeamertemplate{sidebar right}{}
+
+%% --- Background styles ----------------------------------------------------
+\newcommand{\hust@barstyle}{}
+\newcommand{\useThickBar}{\renewcommand{\hust@barstyle}{-thick}}
+\newcommand{\useThinBar}{\renewcommand{\hust@barstyle}{}}
+
+\newcommand{\hust@setbg}[1]{%
+	\setbeamertemplate{background}{%
+		\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{#1\hust@barstyle}}%
+		\drawHustPageNum
+	}%
+}
+
+\newcommand{\useStyleFull}{\hust@setbg{content-full}}
+\newcommand{\useStyleLogoOnly}{\hust@setbg{content-logo}}
+\newcommand{\useStyleHustFull}{\hust@setbg{content-hust-full}}
+\newcommand{\useStyleHustOnly}{\hust@setbg{content-hust}}
+
+\useThinBar
+\useStyleFull
+
+%% --- Typography helpers for the vector branding overlays ------------------
+\RequirePackage[protrusion=false,expansion=false]{microtype}%  letterspacing only
+\newcommand{\hust@ls}[1]{\textls[220]{#1}}
+
+%% --- Scoped Vietnamese support --------------------------------------------
+%% The document stays English (T1) everywhere; only the argument of \vn is
+%% typeset with the T5 encoding. This keeps Vietnamese proper names possible
+%% without loading vietnam.sty and without touching hyphenation or the
+%% language of Figure/Table/Contents/Abstract/References.
+%%
+%% Requires [T5,T1]{fontenc} in the preamble and lmodern (native vector
+%% glyphs for both encodings). Example:
+%%     \author{\texorpdfstring{\vn{Nguyen Van A} -- 2023xxxx}{Nguyen Van A -- 2023xxxx}}
+\providecommand{\vn}[1]{{\fontencoding{T5}\selectfont #1}}
+\newcommand{\hust@brandfont}{\sffamily\bfseries}
+\newcommand{\hust@taglinetext}{ONE LOVE. ONE FUTURE.}
+
+%% The tagline: vector text, exact width so it matches the reference layout.
+\newcommand{\hust@place}[3]{% x, y, content
+	\node[anchor=south west, inner sep=0pt] at ([xshift=#1, yshift=#2]current page.south west) {#3};%
+}
+\newcommand{\hust@drawTagline}[2]{% x, colour
+	\hust@place{#1}{\hust@taglineY}{%
+		\resizebox{\hust@taglineW}{!}{\hust@brandfont\color{#2}\hust@ls{\hust@taglinetext}}%
+	}%
+}
+\newcommand{\hust@drawCoverLogo}{%
+	\node[anchor=south west, inner sep=0pt] at ([xshift=\hust@logoX, yshift=\hust@logoY]current page.south west) {%
+		\includegraphics[height=\hust@logoH]{hust-logo-full.png}%
+	};%
+}
+
+%% --- Title / intro / section / end ---------------------------------------
+\providecommand{\titlePageTitleX}{0cm}
+\providecommand{\titlePageTitleY}{0cm}
+
+\newcommand{\alignLeft}{\raggedright}
+\newcommand{\alignCenter}{\centering}
+\newcommand{\alignRight}{\raggedleft}
+
+%% Cover title size (override in the document if a title is very long)
+\providecommand{\hustTitleSize}{\Huge}
+
+%% Cover author heading. English by default; override per deck, e.g.
+%%     \renewcommand{\hustAuthorLabel}{Group 21}
+\providecommand{\hustAuthorLabel}{Presented by:}
+\newcommand{\hustTitleAlign}{\alignCenter}
+\newcommand{\hustSubtitleAlign}{\alignCenter}
+\newcommand{\hustAuthorAlign}{\alignCenter}
+\newcommand{\hustInstAlign}{\alignCenter}
+
+\newcommand{\husttitlepage}{%
+	{%
+		\setbeamertemplate{background}{%
+			\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{title}}%
+			\begin{tikzpicture}[remember picture, overlay]
+				\hust@drawCoverLogo
+				\hust@drawTagline{\hust@taglineTitleX}{hustaccent}
+			\end{tikzpicture}%
+			\drawHustPageNum
+		}%
+		\begin{frame}[plain]
+			\begin{tikzpicture}[remember picture, overlay]
+				\node[anchor=center,
+				xshift=\titlePageTitleX, yshift=\titlePageTitleY,
+				text width=0.85\paperwidth]
+				at (current page.center)
+				{
+					{\hustTitleAlign \hustTitleSize \bfseries \color{hustprimary} \MakeUppercase{\inserttitle} \par}
+					{\hustSubtitleAlign \Large \bfseries \color{black!80} \insertsubtitle \par}
+					\vspace{0.3cm}
+					{\hustAuthorAlign
+						{\color{hustprimary} \large \textbf{\hustAuthorLabel}} \\[5pt]
+						{\color{black} \insertauthor} \par
+					}
+					{\hustInstAlign
+						{\small \color{hustprimary} \bfseries \insertinstitute} \par
+						\vspace{0.2cm}
+					}
+				};
+			\end{tikzpicture}
+		\end{frame}
+	}%
+}
+
+\newcommand{\hustintropage}[1]{%
+	{%
+		\setbeamertemplate{background}{%
+			\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{intro}}%
+			\begin{tikzpicture}[remember picture, overlay]
+				\hust@place{\hust@taglineIntroX}{\hust@introTaglineY}{%
+					\resizebox{\hust@taglineW}{!}{\hust@brandfont\color{white}\hust@ls{\hust@taglinetext}}%
+				}%
+			\end{tikzpicture}%
+		}%
+		\begin{frame}[plain]
+			\centering \vspace{2cm} \Huge \textcolor{white}{\textbf{#1}}
+		\end{frame}
+	}%
+}
+
+\newcommand{\hustsectionpage}[1]{%
+	{%
+		\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{section}}}%
+		\begin{frame}[plain]
+			\centering \Huge \textcolor{white}{\textbf{#1}}
+		\end{frame}
+	}%
+}
+
+\newcommand{\hustthankyou}{%
+	{%
+		\setbeamertemplate{background}{%
+			\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{end}}%
+			\begin{tikzpicture}[remember picture, overlay]
+				\hust@place{\hust@thankX}{\hust@thankY}{%
+					\resizebox{\hust@thankW}{!}{\hust@brandfont\color{hustthankred}THANK YOU\,!}%
+				}%
+			\end{tikzpicture}%
+			\drawHustPageNum
+		}%
+		\begin{frame}[plain] \end{frame}
+	}%
+}
+
+\newcommand{\hustcontactpage}[2]{%
+	{%
+		\setbeamertemplate{background}{%
+			\includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{end}}%
+			\drawHustPageNum
+		}%
+		\begin{frame}[plain]
+			\begin{columns}
+				\column{0.35\paperwidth}\hfill
+				\column{0.6\paperwidth}\raggedright
+				{
+					\color{hustprimary}
+					\Large \textbf{#1}
+				}
+
+				\vspace{1em}
+				{\color{black}\normalsize #2}
+			\end{columns}
+		\end{frame}
+	}%
+}
+
+%% --- Beamer element styling ----------------------------------------------
+\setbeamercolor{palette primary}{bg=hustprimary,fg=white}
+\setbeamercolor{frametitle}{fg=white}
+\setbeamercolor{title}{fg=hustprimary}
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{headline}{%
+	\leavevmode
+	\vspace*{\hustHeaderHeight}%
+}
+
+\addtobeamertemplate{frametitle}{}{%
+	\ifx\insertframetitle\empty
+	\else
+	\vspace{\slideContentTopPadding}%
+	\fi
+}
+
+\setbeamertemplate{frametitle}{%
+	\nointerlineskip
+	\begin{tikzpicture}[remember picture, overlay]
+		\node[anchor=west, xshift=0.3cm, yshift=-0.4cm]
+		at (current page.north west)
+		{
+			\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle
+		};
+	\end{tikzpicture}
+}
+
+%% \insertframetitle already appends "frametitle continuation" for
+%% allowframebreaks frames, so the default roman template would print a
+%% stray " I" even on a one-page frame. Only number frames that really
+%% span more than one page.
+\setbeamertemplate{frametitle continuation}[singleframecheck]
+
+%% --- Page numbering -------------------------------------------------------
+\newif\ifHustShowPageNum
+\HustShowPageNumfalse
+
+\newcommand{\drawHustPageNum}{%
+	\ifHustShowPageNum
+	\begin{tikzpicture}[remember picture, overlay]
+		\node[anchor=south east, xshift=-0.35cm, yshift=0.1cm]
+		at (current page.south east)
+		{
+			\color{hustprimary} \bfseries \small \insertpagenumber
+		};
+	\end{tikzpicture}%
+	\fi
+}
+
+\newcommand{\showPageNumber}{\HustShowPageNumtrue}
+\newcommand{\hidePageNumber}{\HustShowPageNumfalse}
+\newcommand{\resetPageCount}{\setcounter{framenumber}{0}}
+
+%% --- Table of contents ----------------------------------------------------
+\setbeamercolor{toc number}{fg=hustprimary}
+\setbeamercolor{toc text}{fg=black}
+\setbeamercolor{toc subtext}{fg=black!70}
+
+\setbeamertemplate{section in toc}{%
+	\leavevmode
+	\leftskip=1.5em
+	\llap{
+		\usebeamerfont{section in toc}
+		\usebeamercolor[fg]{toc number}
+		\inserttocsectionnumber.
+		\hskip0.25em
+	}
+	{
+		\usebeamerfont{section in toc}
+		\usebeamercolor[fg]{toc text}
+		\inserttocsection
+	}
+	\par
+}
+
+\setbeamertemplate{subsection in toc}{%
+	\leavevmode
+	\leftskip=3.5em
+	\llap{
+		\usebeamerfont{subsection in toc}
+		\usebeamercolor[fg]{toc number}
+		\small
+		\inserttocsectionnumber.\inserttocsubsectionnumber
+		\hskip0.5em
+	}
+	{
+		\usebeamerfont{subsection in toc}
+		\usebeamercolor[fg]{toc subtext}
+		\small
+		\inserttocsubsection
+	}
+	\par
+}
+
+\endinput

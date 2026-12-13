@@ -1,0 +1,17 @@
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Target rule / student & Targets & Top-1 (\%) & Error (\%) & NLL & ECE (\%) \\
+\midrule
+Uniform probability (on-the-fly baseline) & on-the-fly & 70.55 & 29.45 & 1.238 & 13.93 \\
+Uniform probability (cached baseline) & cached & 69.85 & 30.15 & 1.393 & 15.87 \\
+Logit average & cached & 69.00 & 31.00 & 1.443 & 16.63 \\
+Validation-weighted & cached & 69.79 & 30.21 & 1.368 & 15.34 \\
+Inverse-entropy weighted & cached & 69.53 & 30.47 & 1.418 & 16.39 \\
+Logit standardisation + uniform & cached & 69.94 & 30.06 & 1.580 & 34.57 \\
+DKD (0.45 TCKD / 0.45 NCKD) & cached & 70.03 & 29.97 & 1.321 & 15.01 \\
+DKD (0.225 TCKD / 0.675 NCKD) & cached & 70.02 & 29.98 & 1.254 & 13.30 \\
+Logit standardisation + DKD & cached & 69.36 & 30.64 & 1.414 & 25.21 \\
+SWA (one model, DenseNet-40) & -- & 75.21 & 24.79 & 1.047 & 11.32 \\
+SWA-trained KD student (ResNet-20) & cached & 69.96 & 30.04 & 1.398 & 15.91 \\
+\bottomrule
+\end{tabular}

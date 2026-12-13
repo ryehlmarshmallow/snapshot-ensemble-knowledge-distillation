@@ -1,0 +1,24 @@
+{
+  "Snapshot (cyclic)": {
+    "run_id": "p1_dn40_snap_a02_s300",
+    "members": 6,
+    "mean_offdiag_correlation": 0.8922633123715241,
+    "mean_last3_correlation": 0.9158372071342714,
+    "mean_disagreement": 21.389333333333337,
+    "oracle_top1": 86.9,
+    "best_individual_error": 25.89,
+    "ensemble_error": 22.53,
+    "ensemble_gain_pp": 3.3599999999999994
+  },
+  "NoCycle (step decay)": {
+    "run_id": "p1_dn40_nocycle_s300",
+    "members": 6,
+    "mean_offdiag_correlation": 0.823470642345466,
+    "mean_last3_correlation": 0.9647225192771756,
+    "mean_disagreement": 29.71066666666667,
+    "oracle_top1": 86.08,
+    "best_individual_error": 26.66,
+    "ensemble_error": 25.28,
+    "ensemble_gain_pp": 1.379999999999999
+  }
+}

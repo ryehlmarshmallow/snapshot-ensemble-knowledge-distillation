@@ -1,0 +1,53 @@
+{
+  "scratch_error": 33.739999999999995,
+  "rows": [
+    {
+      "teacher": "DenseNet-40",
+      "teacher_id": "p1_dn40_snap_a02_s300",
+      "student_id": "p2_rn20_snapkd_dn40",
+      "single_teacher_student_id": "p2_rn20_kd_dn40",
+      "teacher_error": 22.53,
+      "teacher_nll": 0.8620708875510158,
+      "teacher_entropy": 0.5843267663204077,
+      "student_error": 29.45,
+      "student_nll": 1.2377147181062187,
+      "student_cached_targets": false,
+      "student_gain_vs_scratch": 4.289999999999996,
+      "student_teacher_kl_T4": 0.14954064339535955
+    },
+    {
+      "teacher": "Wide-ResNet-32-4",
+      "teacher_id": "p1_wrn_snap_a02_s200",
+      "student_id": "p2_rn20_snapkd_wrn",
+      "single_teacher_student_id": "p2_rn20_kd_wrn",
+      "teacher_error": 20.69,
+      "teacher_nll": 0.8196808593442969,
+      "teacher_entropy": 0.46188014451347426,
+      "student_error": 30.53,
+      "student_nll": 1.681012887946716,
+      "student_cached_targets": true,
+      "student_gain_vs_scratch": 3.2099999999999937,
+      "student_teacher_kl_T4": 0.3002796636924364
+    },
+    {
+      "teacher": "DenseNet-100",
+      "teacher_id": "p1_dn100_snap_a02_s150",
+      "student_id": "p2_rn20_snapkd_dn100",
+      "single_teacher_student_id": "p2_rn20_kd_dn100",
+      "teacher_error": 18.93,
+      "teacher_nll": 0.7384127939972973,
+      "teacher_entropy": 0.4552934089847913,
+      "student_error": 30.97,
+      "student_nll": 1.6648208502227826,
+      "student_cached_targets": true,
+      "student_gain_vs_scratch": 2.769999999999996,
+      "student_teacher_kl_T4": 0.28027552057061783
+    },
+    {
+      "teacher": "DenseNet-40 (cached control)",
+      "teacher_error": 22.53,
+      "student_error": 30.15,
+      "student_cached_targets": true
+    }
+  ]
+}
