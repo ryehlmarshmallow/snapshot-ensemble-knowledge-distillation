@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from snapshotkd.analysis import ensemble_curve, load_logits
+from snapshotkd.analysis import canonical_final, ensemble_curve, load_logits
 from snapshotkd.metrics import ensemble_logits
 from snapshotkd.plotting import COLORS, apply_style, save_figure
 
@@ -58,10 +58,19 @@ def main() -> None:
         axis.plot([row["m"] for row in snapshot_curve[: len(curve)]],
                   [row["test_error"] for row in snapshot_curve[: len(curve)]], "s--",
                   color=COLORS["snapshot"], label="Snapshot ensemble")
+        full_error = float(snapshot_curve[-1]["test_error"])
+        canonical_row = canonical_final("p1_dn40_snap_a02_s300")
+        if canonical_row is not None:
+            assert abs(float(canonical_row["test_error"]) - full_error) < 1e-9, (
+                f"summary last_m {full_error} != canonical final {canonical_row['test_error']}"
+            )
+        assert abs(full_error - 22.53) < 0.01, f"unexpected 6-snapshot error: {full_error}"
+        axis.axhline(full_error, color=COLORS["snapshot"], ls="--", lw=0.9, alpha=0.8,
+                     label=f"6-snapshot ensemble ({full_error:.2f}%)")
     axis.set_xlabel("Number of models")
     axis.set_xticks(range(1, len(curve) + 1))
     axis.set_ylabel("Test error (%)")
-    axis.legend()
+    axis.legend(loc="upper right")
     fig.tight_layout()
     save_figure(fig, "fig4_true_vs_snapshot")
 

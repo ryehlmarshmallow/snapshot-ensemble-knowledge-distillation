@@ -141,6 +141,25 @@ CLAIMS = [
     ("sec9_dkd2575_ece", "13.30", "p5_rn20_dkd_2575", "final.test_ece", 2),
     ("sec9_swa", "24.79", "p5_dn40_swa", "final.test_error", 2),
     ("sec9_swa_kd", "30.04", "p5_rn20_swa_kd", "final.test_error", 2),
+    # Appendix B: the three same-configuration seeds behind the noise floor
+    ("appx_seed0", "26.19", "p1_dn40_single_s300", "final.test_error", 2),
+    ("appx_seed1", "26.94", "p1_dn40_true_s300_seed1", "final.test_error", 2),
+    ("appx_seed2", "26.44", "p1_dn40_true_s300_seed2", "final.test_error", 2),
+    # Appendix C: per-cycle detail for the flagship snapshot run
+    ("appx_cycle1_val", "72.68", "p1_dn40_snap_a02_s300", "individual.snapshot_01.val_top1", 2),
+    ("appx_cycle1_err", "27.41", "p1_dn40_snap_a02_s300", "individual.snapshot_01.test_error", 2),
+    ("appx_cycle1_ece", "11.78", "p1_dn40_snap_a02_s300", "individual.snapshot_01.test_ece", 2),
+    ("appx_cycle4_val", "74.42", "p1_dn40_snap_a02_s300", "individual.snapshot_04.val_top1", 2),
+    ("appx_cycle4_err", "26.20", "p1_dn40_snap_a02_s300", "individual.snapshot_04.test_error", 2),
+    ("appx_cycle6_ece", "12.53", "p1_dn40_snap_a02_s300", "individual.snapshot_06.test_ece", 2),
+    ("appx_cycle5_ece", "12.25", "p1_dn40_snap_a02_s300", "individual.snapshot_05.test_ece", 2),
+    ("appx_wrn_cycle1_ece", "13.31", "p1_wrn_snap_a02_s200", "individual.snapshot_01.test_ece", 2),
+    ("appx_wrn_cycle5_ece", "12.87", "p1_wrn_snap_a02_s200", "individual.snapshot_05.test_ece", 2),
+    ("appx_wrn_ens_ece", "4.81", "p1_wrn_snap_a02_s200", "final.test_ece", 2),
+    # Appendix F: the validation-optimal distillation hyperparameters
+    ("appx_best_T", "70.36", "p4_kd_wrn_rn20_T8", "individual.final.val_top1", 2),
+    ("appx_T4_val", "69.24", "p2_rn20_kd_wrn", "individual.final.val_top1", 2),
+    ("appx_best_gamma", "69.58", "p4_kd_wrn_rn20_g05", "individual.final.val_top1", 2),
 ]
 
 
@@ -174,6 +193,19 @@ STALE = ["31.20", "70.38", "69.52", "74.12", "30.54", "29.35", "14.53", "0.57 "]
 for stale in STALE:
     check(stale not in REPORT and stale not in BEAMER and stale not in TABLES and stale not in RESULTS_MD,
           f"stale value {stale!r} still present in report/deck/tables/RESULTS.md")
+
+# ---------------------------------------------------------------------------
+# 3c. No table may be scaled above the body type size.
+# `\resizebox{\linewidth}{!}` stretches a narrow table up to the full line
+# width, which silently typesets it larger than the surrounding text (it once
+# pushed the appendix per-cycle table to 12.7pt against 10pt body type).  The
+# invariant is that tables are clamped with adjustbox ``max width`` so they can
+# only ever be shrunk.
+# ---------------------------------------------------------------------------
+check(r"\resizebox{\linewidth}{!}" not in REPORT,
+      "report.tex uses \\resizebox{\\linewidth}{!}: use adjustbox max width so narrow tables are not enlarged")
+check(r"\adjustbox{max width=\linewidth}" in REPORT,
+      "report.tex has no adjustbox max-width wrapper for wide tables")
 
 # ---------------------------------------------------------------------------
 # 4. report_numbers.json agrees with canonical

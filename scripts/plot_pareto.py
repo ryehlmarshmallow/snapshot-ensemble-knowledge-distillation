@@ -72,7 +72,6 @@ def main() -> None:
     add("DenseNet-40 snapshot", "densenet40", 6, ensemble_error("p1_dn40_snap_a02_s300"), "snapshot")
     add("WRN-32-4 single", "wrn32_4", 1, final_error("p1_wrn_single_s200"), "teacher")
     add("WRN-32-4 snapshot", "wrn32_4", 5, ensemble_error("p1_wrn_snap_a02_s200"), "snapshot")
-    add("DenseNet-100 single", "densenet100", 1, final_error("p1_dn100_snap_a02_s150"), "teacher")
     add("DenseNet-100 snapshot", "densenet100", 5, ensemble_error("p1_dn100_snap_a02_s150"), "snapshot")
     add("True ensemble (3 seeds)", "densenet40", 3, true_ensemble_error(), "true")
     add("ResNet-20 scratch", "resnet20", 1, final_error("p2_rn20_scratch"), "student")
@@ -96,7 +95,7 @@ def main() -> None:
     )
     figure, axes = plt.subplots(1, 2, figsize=(10.6, 4.2))
     for axis, key, xlabel in [
-        (axes[0], "params", "Parameters (millions, log scale)"),
+        (axes[0], "params", "Parameters per model (M, log scale)"),
         (axes[1], "macs", "Inference MACs (G, log scale)"),
     ]:
         for family, color in COLORS.items():
@@ -114,7 +113,7 @@ def main() -> None:
                 zorder=3,
             )
         axis.set_xscale("log")
-        ticks = [0.3, 0.5, 1, 2, 3, 5, 10, 20, 30] if key == "params" else [0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20]
+        ticks = [0.3, 0.5, 1, 2, 3, 5, 10, 20, 30] if key == "params" else [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20]
         axis.xaxis.set_major_locator(FixedLocator([tick for tick in ticks if 0.8 * min(point[key] for point in points) <= tick <= 1.2 * max(point[key] for point in points)]))
         axis.xaxis.set_major_formatter(FuncFormatter(lambda value, position: f"{value:g}"))
         axis.xaxis.set_minor_locator(NullLocator())

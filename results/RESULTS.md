@@ -99,7 +99,7 @@ T=8 29.89, T=16 29.89; gamma=0.1 31.43, 0.3 30.51, 0.5 30.81, 0.7 30.96,
 
 | Configuration | Run id | Error (%) | Published (%) | Delta (pp) |
 |---|---|---|---|---|
-| Final snapshot | `p1_dn100_snap_a02_s150` | 20.21 | 20.25 (single) | -0.04 |
+| Final snapshot | `p1_dn100_snap_a02_s150` | 20.21 | 19.25 (single) | +0.96 |
 | Five-snapshot ensemble | `p1_dn100_snap_a02_s150` | 18.93 | 17.41 | +1.52 |
 | Best last-m (m=4) | `p1_dn100_snap_a02_s150` | 18.86 | -- | -- |
 

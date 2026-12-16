@@ -95,6 +95,7 @@ Verification:
 ```bash
 uv run python scripts/reconcile_metrics.py   # rebuild canonical metrics from cached logits
 uv run python scripts/make_tables.py         # regenerate report/tables/*.tex
+uv run python scripts/make_appendix_tables.py  # regenerate the appendix tables
 uv run python scripts/verify_consistency.py  # top-1 + error == 100 and cited-number audit
 ```
 

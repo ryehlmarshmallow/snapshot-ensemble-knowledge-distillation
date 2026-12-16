@@ -209,6 +209,7 @@ for xi, (p, o) in enumerate(zip(pub, ours)):
     ax.text(xi, max(p, o) + 1.15, f"$\\Delta$={o - p:+.2f}", ha="center", va="bottom", fontsize=6.7, color=RED)
 ax.set_xticks(x)
 ax.set_xticklabels([g[0] for g in groups])
+ax.set_title("DenseNet-40", color=GRAY, fontsize=7.0, pad=3)
 ax.set_ylabel("test error (%)")
 ax.set_ylim(19.5, 29.3)
 ax.set_yticks([20, 22, 24, 26, 28])
@@ -326,24 +327,27 @@ def interp_band(js):
 
 lam, raw, bn = interp_band(interp)
 _, raw_nc, bn_nc = interp_band(interp_nc)
+assert raw.shape[0] == 5, f"expected 5 snapshot pairs, got {raw.shape[0]}"
 assert raw.max() > 80 and bn.max() < 36
 fig, ax = plt.subplots()
-ax.fill_between(lam, raw.min(0), raw.max(0), color=PALE, lw=0, label="raw, per-snapshot range")
-ax.plot(lam, raw.mean(0), "-", color=BLUE, lw=1.0, label="raw interpolation")
-ax.plot(lam, bn.mean(0), "--", color=RED, lw=1.0, label="BatchNorm recomputed")
-ax.text(0.44, 87.0, "one raw path reaches 84%", fontsize=6.6, color=BLUE, ha="center")
-ax.text(0.60, 55.0, "raw interpolation", fontsize=6.7, color=BLUE, ha="left")
-ax.text(0.455, 22.4, "BatchNorm recomputed", fontsize=6.7, color=RED, ha="center")
+ax.fill_between(lam, raw.min(0), raw.max(0), color=PALE, lw=0,
+                label="raw min-max range (5 pairs)")
+ax.plot(lam, raw.mean(0), "-", color=BLUE, lw=1.0, label="raw mean (5 snapshot pairs)")
+ax.plot(lam, bn.mean(0), "--", color=RED, lw=1.0, label="BatchNorm recomputed mean (5 pairs)")
+ax.text(0.97, 91.0, "one raw path reaches 84%", fontsize=6.6, color=BLUE, ha="right",
+        va="center")
 ax.set_xlabel(r"interpolation coefficient $\lambda$")
 ax.set_ylabel("test error (%)")
 ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
 ax.set_xlim(0, 1)
-ax.set_ylim(20, 94)
+ax.set_ylim(20, 124)
 ax.set_yticks([20, 40, 60, 80])
 ax.grid(axis="y", color="#e6e6e6", lw=0.4)
 ax.set_axisbelow(True)
 for s_ in ("top", "right"):
     ax.spines[s_].set_visible(False)
+ax.legend(loc="upper left", frameon=True, framealpha=0.85, edgecolor="none",
+          handlelength=1.5, borderaxespad=0.2)
 save(fig, "fig_interp.pdf", 9.0, 4.4)
 
 # ------------------------------------------------------ 7. superclass error bars
@@ -551,7 +555,7 @@ for name, params, e, kind in pts:
     ax.annotate(name, xy=(params, e), xytext=(dx, dy), textcoords="offset points",
                 fontsize=6.4, ha=ha, va=va, color=style[kind][0])
 ax.set_xscale("log")
-ax.set_xlabel("parameters (M, log scale)")
+ax.set_xlabel("Parameters per model (M, log scale)")
 ax.set_ylabel("test error (%)")
 ax.set_xlim(0.2, 45)
 ax.set_ylim(17.8, 35.3)

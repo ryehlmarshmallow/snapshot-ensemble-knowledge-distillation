@@ -1,0 +1,36 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Configuration & Run id & $B$ & $M$ & s/epoch & Wall (min) & Peak VRAM (GB) \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{DenseNet-40 teachers ($B=300$)}} \\
+single & \texttt{p1\_dn40\_single\_s300} & 300 & 1 & 21.9 & 114.9 & 1.29 \\
+NoCycle & \texttt{p1\_dn40\_nocycle\_s300} & 300 & 6 & 22.2 & 112.8 & 1.29 \\
+SingleCycle & \texttt{p1\_dn40\_singlecycle\_s300} & 300 & 6 & 22.3 & 113.0 & 1.29 \\
+snapshot $\alpha_0=0.1$ & \texttt{p1\_dn40\_snap\_a01\_s300} & 300 & 6 & 22.1 & 112.5 & 1.29 \\
+snapshot $\alpha_0=0.2$ & \texttt{p1\_dn40\_snap\_a02\_s300} & 300 & 6 & 22.0 & 111.7 & 1.29 \\
+SWA & \texttt{p5\_dn40\_swa} & 300 & 6 & 21.8 & 111.2 & 1.29 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Wide-ResNet-32-4 teachers ($B=200$)}} \\
+single & \texttt{p1\_wrn\_single\_s200} & 200 & 1 & 18.0 & 61.0 & 0.37 \\
+NoCycle & \texttt{p1\_wrn\_nocycle\_s200} & 200 & 5 & 17.9 & 60.3 & 0.37 \\
+SingleCycle & \texttt{p1\_wrn\_singlecycle\_s200} & 200 & 5 & 17.9 & 60.4 & 0.37 \\
+snapshot $\alpha_0=0.1$ & \texttt{p1\_wrn\_snap\_a01\_s200} & 200 & 5 & 17.9 & 60.3 & 0.37 \\
+snapshot $\alpha_0=0.2$ & \texttt{p1\_wrn\_snap\_a02\_s200} & 200 & 5 & 17.9 & 60.3 & 0.37 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{DenseNet-100 teacher ($B=150$, batch 32)}} \\
+snapshot $\alpha_0=0.1$ & \texttt{p1\_dn100\_snap\_a02\_s150} & 150 & 5 & 281.5 & 709.9 & 3.86 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{ResNet-20 students ($B_s=200$)}} \\
+scratch (hard labels) & \texttt{p2\_rn20\_scratch} & 200 & 1 & 4.6 & 16.5 & 0.12 \\
+single KD (on-the-fly) & \texttt{p2\_rn20\_kd\_dn40} & 200 & 1 & 11.5 & 39.5 & 1.04 \\
+snapshot KD (DN-40, 6-snap, on-the-fly) & \texttt{p2\_rn20\_snapkd\_dn40} & 200 & 1 & 45.2 & 151.7 & 1.06 \\
+snapshot KD (DN-40, 6-snap, cached) & \texttt{p2\_rn20\_snapkd\_dn40\_cached} & 200 & 1 & 6.1 & 21.4 & 0.12 \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{MobileNetV2 students ($B_s=200$)}} \\
+scratch (hard labels) & \texttt{p2\_mbv2\_scratch} & 200 & 1 & 9.5 & 34.1 & 0.19 \\
+single KD (on-the-fly) & \texttt{p2\_mbv2\_kd\_dn40} & 200 & 1 & 14.7 & 51.7 & 1.05 \\
+snapshot KD (DN-40, 6-snap, cached) & \texttt{p2\_mbv2\_snapkd\_dn40} & 200 & 1 & 9.5 & 33.1 & 0.19 \\
+\midrule
+\multicolumn{5}{@{}l}{All 64 runs in the study} & 4198 & \\
+\bottomrule
+\end{tabular}

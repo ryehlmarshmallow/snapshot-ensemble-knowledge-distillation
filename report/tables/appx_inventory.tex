@@ -1,0 +1,81 @@
+{\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}lcrrrrrrrrr@{}}
+\caption{Complete run inventory. Every run referenced anywhere in the report appears here with the configuration recorded in its \texttt{config.json} and the cost measured by the training loop. $B$ is the training budget in epochs, $M$ the number of cycles, \emph{bs} the batch size, \emph{tf} the training fraction (1.00 means full use of the run's training partition: the default 45k split, except \texttt{p1\_dn40\_single\_49k\_s300}, whose config has \texttt{val\_fraction=0.02} and \texttt{train\_fraction=1.0}, so 1.00 there means its full 49k partition), and \emph{s/ep} the median seconds per epoch excluding the warm-up first epoch.}\label{tab:appx-inventory}\\
+\toprule
+Run id & Arch & Mode & $B$ & $M$ & bs & tf & Seed & Err (\%) & Wall (min) & s/ep \\
+\midrule
+\endfirsthead
+\multicolumn{11}{@{}l}{\emph{Table \ref{tab:appx-inventory}, continued}} \\
+\toprule
+Run id & Arch & Mode & $B$ & $M$ & bs & tf & Seed & Err (\%) & Wall (min) & s/ep \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{p1\_dn100\_snap\_a02\_s150} & DN-100 & snapshot & 150 & 5 & 32 & 1.00 & 0 & 18.93 & 709.9 & 281.5 \\
+\texttt{p1\_dn40\_nocycle\_s300} & DN-40 & NoCycle & 300 & 6 & 64 & 1.00 & 0 & 25.28 & 112.8 & 22.2 \\
+\texttt{p1\_dn40\_single\_49k\_s300} & DN-40 & single & 300 & 1 & 64 & 1.00 & 0 & 26.38 & 122.1 & 24.2 \\
+\texttt{p1\_dn40\_single\_s300} & DN-40 & single & 300 & 1 & 64 & 1.00 & 0 & 26.19 & 114.9 & 21.9 \\
+\texttt{p1\_dn40\_singlecycle\_s300} & DN-40 & SingleCycle & 300 & 6 & 64 & 1.00 & 0 & 23.61 & 113.0 & 22.3 \\
+\texttt{p1\_dn40\_snap\_a01\_s300} & DN-40 & snapshot & 300 & 6 & 64 & 1.00 & 0 & 24.16 & 112.5 & 22.1 \\
+\texttt{p1\_dn40\_snap\_a02\_s300} & DN-40 & snapshot & 300 & 6 & 64 & 1.00 & 0 & 22.53 & 111.7 & 22.0 \\
+\texttt{p1\_dn40\_true\_s300\_seed1} & DN-40 & single & 300 & 1 & 64 & 1.00 & 1 & 26.94 & 112.7 & 22.2 \\
+\texttt{p1\_dn40\_true\_s300\_seed2} & DN-40 & single & 300 & 1 & 64 & 1.00 & 2 & 26.44 & 112.0 & 22.1 \\
+\texttt{p1\_wrn\_nocycle\_s200} & WRN-32-4 & NoCycle & 200 & 5 & 64 & 1.00 & 0 & 22.52 & 60.3 & 17.9 \\
+\texttt{p1\_wrn\_single\_s200} & WRN-32-4 & single & 200 & 1 & 64 & 1.00 & 0 & 23.24 & 61.0 & 18.0 \\
+\texttt{p1\_wrn\_singlecycle\_s200} & WRN-32-4 & SingleCycle & 200 & 5 & 64 & 1.00 & 0 & 21.50 & 60.4 & 17.9 \\
+\texttt{p1\_wrn\_snap\_a01\_s200} & WRN-32-4 & snapshot & 200 & 5 & 64 & 1.00 & 0 & 21.27 & 60.3 & 17.9 \\
+\texttt{p1\_wrn\_snap\_a02\_s200} & WRN-32-4 & snapshot & 200 & 5 & 64 & 1.00 & 0 & 20.69 & 60.3 & 17.9 \\
+\texttt{p2\_low10\_scratch} & RN-20 & scratch & 200 & 1 & 64 & 0.10 & 0 & 69.11 & 2.4 & 0.5 \\
+\texttt{p2\_low10\_snapkd} & RN-20 & KD-ens & 200 & 1 & 64 & 0.10 & 0 & 52.98 & 2.6 & 0.5 \\
+\texttt{p2\_low25\_scratch} & RN-20 & scratch & 200 & 1 & 64 & 0.25 & 0 & 52.47 & 4.7 & 1.2 \\
+\texttt{p2\_low25\_snapkd} & RN-20 & KD-ens & 200 & 1 & 64 & 0.25 & 0 & 40.95 & 5.2 & 1.3 \\
+\texttt{p2\_mbv2\_kd\_dn100} & MBV2 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 29.48 & 33.4 & 9.4 \\
+\texttt{p2\_mbv2\_kd\_dn40} & MBV2 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 26.96 & 51.7 & 14.7 \\
+\texttt{p2\_mbv2\_kd\_wrn} & MBV2 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 27.86 & 46.0 & 13.3 \\
+\texttt{p2\_mbv2\_scratch} & MBV2 & scratch & 200 & 1 & 64 & 1.00 & 0 & 31.30 & 34.1 & 9.5 \\
+\texttt{p2\_mbv2\_snapkd\_dn100} & MBV2 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 28.45 & 37.2 & 10.9 \\
+\texttt{p2\_mbv2\_snapkd\_dn40} & MBV2 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 27.96 & 33.1 & 9.5 \\
+\texttt{p2\_mbv2\_snapkd\_wrn} & MBV2 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 29.34 & 33.1 & 9.5 \\
+\texttt{p2\_rn20\_kd\_dn100} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 31.39 & 17.9 & 5.1 \\
+\texttt{p2\_rn20\_kd\_dn40} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 29.98 & 39.5 & 11.5 \\
+\texttt{p2\_rn20\_kd\_wrn} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 31.17 & 34.0 & 9.9 \\
+\texttt{p2\_rn20\_scratch} & RN-20 & scratch & 200 & 1 & 64 & 1.00 & 0 & 33.74 & 16.5 & 4.6 \\
+\texttt{p2\_rn20\_snapkd\_dn100} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.97 & 18.0 & 5.1 \\
+\texttt{p2\_rn20\_snapkd\_dn40} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 29.45 & 151.7 & 45.2 \\
+\texttt{p2\_rn20\_snapkd\_dn40\_cached} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.15 & 21.4 & 6.1 \\
+\texttt{p2\_rn20\_snapkd\_wrn} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.53 & 18.2 & 5.2 \\
+\texttt{p4\_dn40\_singlecycle\_b120} & DN-40 & SingleCycle & 120 & 6 & 64 & 1.00 & 0 & 26.80 & 44.5 & 21.7 \\
+\texttt{p4\_dn40\_singlecycle\_b180} & DN-40 & SingleCycle & 180 & 6 & 64 & 1.00 & 0 & 24.40 & 66.6 & 21.8 \\
+\texttt{p4\_dn40\_singlecycle\_b240} & DN-40 & SingleCycle & 240 & 6 & 64 & 1.00 & 0 & 23.23 & 89.3 & 21.8 \\
+\texttt{p4\_dn40\_singlecycle\_b60} & DN-40 & SingleCycle & 60 & 6 & 64 & 1.00 & 0 & 34.41 & 22.7 & 21.7 \\
+\texttt{p4\_dn40\_snap\_a005} & DN-40 & snapshot & 300 & 6 & 64 & 1.00 & 0 & 26.02 & 110.5 & 21.8 \\
+\texttt{p4\_dn40\_snap\_a03} & DN-40 & snapshot & 300 & 6 & 64 & 1.00 & 0 & 23.03 & 111.1 & 21.9 \\
+\texttt{p4\_dn40\_snap\_b120} & DN-40 & snapshot & 120 & 6 & 64 & 1.00 & 0 & 25.50 & 44.6 & 21.8 \\
+\texttt{p4\_dn40\_snap\_b180} & DN-40 & snapshot & 180 & 6 & 64 & 1.00 & 0 & 25.25 & 66.6 & 21.8 \\
+\texttt{p4\_dn40\_snap\_b240} & DN-40 & snapshot & 240 & 6 & 64 & 1.00 & 0 & 24.79 & 88.4 & 21.7 \\
+\texttt{p4\_dn40\_snap\_b60} & DN-40 & snapshot & 60 & 6 & 64 & 1.00 & 0 & 28.18 & 22.7 & 21.8 \\
+\texttt{p4\_dn40\_snap\_m10} & DN-40 & snapshot & 300 & 10 & 64 & 1.00 & 0 & 22.97 & 110.8 & 21.8 \\
+\texttt{p4\_dn40\_snap\_m2} & DN-40 & snapshot & 300 & 2 & 64 & 1.00 & 0 & 24.06 & 112.4 & 22.2 \\
+\texttt{p4\_dn40\_snap\_m4} & DN-40 & snapshot & 300 & 4 & 64 & 1.00 & 0 & 23.50 & 112.5 & 22.2 \\
+\texttt{p4\_dn40\_snap\_m8} & DN-40 & snapshot & 300 & 8 & 64 & 1.00 & 0 & 22.73 & 111.7 & 22.1 \\
+\texttt{p4\_kd\_wrn\_rn20\_T1} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 33.88 & 35.0 & 10.2 \\
+\texttt{p4\_kd\_wrn\_rn20\_T16} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 29.89 & 34.6 & 10.0 \\
+\texttt{p4\_kd\_wrn\_rn20\_T2} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 32.53 & 34.7 & 10.1 \\
+\texttt{p4\_kd\_wrn\_rn20\_T8} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 29.89 & 35.2 & 10.1 \\
+\texttt{p4\_kd\_wrn\_rn20\_g01} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 31.43 & 34.2 & 10.0 \\
+\texttt{p4\_kd\_wrn\_rn20\_g03} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 30.51 & 34.0 & 9.9 \\
+\texttt{p4\_kd\_wrn\_rn20\_g05} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 30.81 & 36.3 & 10.6 \\
+\texttt{p4\_kd\_wrn\_rn20\_g07} & RN-20 & KD-single & 200 & 1 & 64 & 1.00 & 0 & 30.96 & 36.5 & 10.6 \\
+\texttt{p5\_dn40\_swa} & DN-40 & SWA & 300 & 6 & 64 & 1.00 & 0 & 24.79 & 111.2 & 21.8 \\
+\texttt{p5\_rn20\_agg\_inventropy} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.47 & 21.8 & 6.2 \\
+\texttt{p5\_rn20\_agg\_logit} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 31.00 & 21.5 & 6.1 \\
+\texttt{p5\_rn20\_agg\_valweighted} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.21 & 22.0 & 6.2 \\
+\texttt{p5\_rn20\_dkd\_2575} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 29.98 & 19.9 & 5.7 \\
+\texttt{p5\_rn20\_dkd\_5050} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 29.97 & 21.4 & 6.0 \\
+\texttt{p5\_rn20\_logitstd\_dkd} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.64 & 19.9 & 5.7 \\
+\texttt{p5\_rn20\_logitstd\_prob} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.06 & 21.5 & 6.1 \\
+\texttt{p5\_rn20\_swa\_kd} & RN-20 & KD-ens & 200 & 1 & 64 & 1.00 & 0 & 30.04 & 19.5 & 5.4 \\
+\end{longtable}
+}

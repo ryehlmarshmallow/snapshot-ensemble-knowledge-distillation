@@ -26,14 +26,14 @@ do not read the bullets aloud verbatim.
 | 5 | Snapshot ensembling: one run, six minima | Đào Minh Tâm | 0:50 | 2:55 |
 | 6 | Knowledge distillation: soft targets, T²-corrected | Đào Minh Tâm | 0:50 | 3:45 |
 | 7 | Protocol: one split, five networks, fixed budgets | Đào Minh Tâm | 0:40 | 4:25 |
-| 8 | Reproduction: the ordering survives | Đào Minh Tâm | 0:55 | 5:20 |
+| 8 | Reproduction: the snapshot advantage survives | Đào Minh Tâm | 0:55 | 5:20 |
 | 9 | From one run to an ensemble | Đào Minh Tâm | 0:45 | 6:05 |
 | 10 | Why it works: competent disagreement | Đào Minh Tâm | 0:45 | 6:50 |
 | 11 | Where intuition fails: the interpolation barrier | Đặng Xuân Bách | 0:50 | 7:40 |
 | 12 | Calibration and the anatomy of the error | Đặng Xuân Bách | 0:50 | 8:30 |
 | 13 | Distillation matrix: same student, three supervisions | Đặng Xuân Bách | 0:55 | 9:25 |
 | 14 | The capacity gap: a better teacher, a worse student | Đặng Xuân Bách | 0:45 | 10:10 |
-| 15 | Low data: dark knowledge pays when labels are scarce | Đặng Xuân Bách | 0:35 | 10:45 |
+| 15 | Low data: dark knowledge pays most when labels are scarce | Đặng Xuân Bách | 0:35 | 10:45 |
 | 16 | Ablations: cycles, restart rate, budget | Đặng Xuân Bách | 0:50 | 11:35 |
 | 17 | Modifications: what actually helps the student | Đặng Xuân Bách | 0:50 | 12:25 |
 | 18 | Accuracy versus cost: three deployment points | Đặng Xuân Bách | 0:35 | 13:00 |
@@ -142,7 +142,9 @@ factor.
 > gradient stays O(1) and, at high temperature, distillation becomes logit
 > matching.
 >
-> Validation selects *T* = 8 and gamma = 0.5. Remember the *T* = 8.
+> The main matrix keeps the nominal *T* = 4, gamma = 0.9 for comparability
+> with the reference; validation selects *T* = 8 and gamma = 0.5. Remember
+> the *T* = 8.
 
 **→ Transition:** "Before any numbers, the protocol."
 
@@ -166,7 +168,7 @@ factor.
 
 ---
 
-## Slide 8 — Reproduction: the ordering survives · **Đào Minh Tâm** · 0:55 · Cumulative 05:20
+## Slide 8 — Reproduction: the snapshot advantage survives · **Đào Minh Tâm** · 0:55 · Cumulative 05:20
 
 **[Visual cue]** The three-row table; then the bar chart, especially the
 `Δ = +0.60` label on the last group.
@@ -177,12 +179,15 @@ factor.
 >
 > The pattern repeats: Wide-ResNet lands at 23.24 single and 20.69 as an
 > ensemble, and three of its five rows are better than the paper. DenseNet-100,
-> under its reduced budget, reproduces the single-model number almost exactly —
-> 20.21 against 20.25 — and reaches 18.93 as an ensemble.
+> under its reduced budget, has a final snapshot at 20.21 — 0.96 points above
+> the published 19.25 single-model reference, since no separate step-decay run
+> exists — and reaches 18.93 as an ensemble.
 >
-> Below the table, the baseline ordering is exactly the paper's: snapshot at
-> 0.2, single-cycle, snapshot at 0.1, no-cycle, single. The method reproduces;
-> the residual gap sits on the single-model run.
+> Below the table, the top three match the paper's ordering: snapshot at
+> 0.2, single-cycle, snapshot at 0.1. Our no-cycle ensemble then beats our
+> single model, whereas the paper has the single model slightly ahead of
+> no-cycle. The method reproduces; the residual gap sits on the single-model
+> run.
 
 **→ Transition:** "Two sanity checks before we interpret anything."
 
@@ -304,8 +309,9 @@ circles on the right.
 > 18.93 % — and its student reaches 30.97 %: on cached targets, 0.82 points
 > worse than the cached DenseNet-40 baseline.
 >
-> The same inversion appears in the single-teacher rows: 29.98, 31.17, 31.39 as
-> the teacher gets bigger.
+> The same inversion appears in the on-the-fly single-teacher rows: 29.98 for
+> DenseNet-40 and 31.17 for Wide-ResNet. DenseNet-100's 31.39 is cached and
+> uses its final snapshot as a proxy, so it is not protocol-matched.
 >
 > Part of it is a sharpness mismatch, and it is measurable: at *T* = 8 the
 > Wide-ResNet student recovers to 29.89, matching the DenseNet-40 student. The
@@ -361,15 +367,19 @@ alpha 0.2.
 > All of these are cached-target runs, so the reference is the cached uniform
 > baseline at 30.15, not the 29.45 on-the-fly run.
 >
-> Decoupled KD is the only clear win: 29.98 with the best calibration, ECE
-> 13.30. Logit standardisation gains 0.09 points of error and destroys
+> Decoupled KD is the best cached objective: 29.98 with the 0.225/0.675
+> weighting and the best calibration, ECE 13.30 (the 0.45/0.45 weighting
+> scores 29.97). Logit standardisation gains 0.09 points of error and destroys
 > calibration — ECE 34.57 — because removing the logit norm removes the
 > confidence information. Validation weighting is a tie; inverse-entropy and
-> logit averaging are worse. SWA gives the best one-model teacher, 24.79, but
-> not an ensemble.
+> logit averaging are worse. SWA as a one-model teacher reaches 24.79, still
+> behind the six-snapshot 22.53; the SWA-trained KD row is a ResNet-20 student
+> trained with SWA on cached ensemble targets at 30.04, not distilled from the
+> SWA teacher.
 >
-> The largest effect is not a target rule at all: keeping teacher and student on
-> the same augmented batch is worth 0.70 points.
+> All of these cached-rule differences sit inside the 1.08-point single-seed
+> noise floor. The largest effect is not a target rule at all: keeping teacher
+> and student on the same augmented batch is worth 0.70 points.
 
 **→ Transition:** "Finally, what this costs in practice."
 
@@ -381,10 +391,10 @@ alpha 0.2.
 
 > Three deployment stories. Distilled students keep the deployed model
 > unchanged and gain about four points: 33.74 to 29.45, and 31.30 to 26.96.
-> Output ensembles are the most accurate points but pay *m* passes — the
-> six-snapshot ensemble is about 30 ms per image at batch 1 against 1.97 ms for
-> the student. And the flagship is simply expensive: one DenseNet-100 pass is
-> 164 ms per batch of 64.
+> Output ensembles reuse the same architecture but store *m* checkpoints and
+> pay *m* passes — the six-snapshot ensemble is about 30 ms per image at batch 1
+> against 1.97 ms for the student. And the flagship is simply expensive: one
+> DenseNet-100 pass is 164 ms per batch of 64.
 >
 > Latency is tied to one GPU, so we interpret ratios only.
 
@@ -396,18 +406,21 @@ alpha 0.2.
 
 **[Visual cue]** Five bold lead-ins; pause after the third.
 
-> Four things. **Reproduced:** the published ordering survives on three
-> teachers, with residual ensemble gaps of 0.60, −0.87 and 1.52 points.
+> Five things. **Reproduced:** the snapshot advantage survives on DenseNet-40
+> and Wide-ResNet-32-4, with DenseNet-100 extending scaling under a compute
+> limit; residual ensemble gaps of 0.60, −0.87 and 1.52 points.
 > **Explained:** the gain is competent disagreement plus calibration — ECE 14.27
 > to 2.84 — not basin separation, since the 84 % barrier becomes 26–35 % once
 > BatchNorm is recomputed. **Distilled:** four points at equal inference cost,
-> but a more accurate teacher can be a worse teacher. **Modified:** decoupled KD
-> is the best cached objective, and nothing beat keeping teacher and student
-> aligned.
+> but a more accurate teacher can be a worse teacher — cached snapshot-KD 30.15
+> versus 30.97, and on-the-fly single-KD 29.98 versus 31.17. **Modified:**
+> decoupled KD is the best cached objective, and nothing beat keeping teacher
+> and student aligned. **Limits:** one split, a 1.08-point single-seed
+> tolerance, a compute-limited DenseNet-100, one GPU, and 64 runs / 70
+> GPU-hours in total.
 >
-> The limits are real: one split, mostly single-seed runs, a compute-limited
-> DenseNet-100, one GPU. Next steps: multi-seed repeats, calibration-aware
-> distillation, and snapshots with pruning or quantisation.
+> Next steps: multi-seed repeats, calibration-aware distillation, and
+> snapshots with pruning or quantisation.
 
 **→ Transition:** "Thank you — we are happy to take questions."
 
@@ -424,10 +437,13 @@ alpha 0.2.
 
 ### Q&A pointers (not spoken unless asked)
 
-- **"Why is the DenseNet-40 single model 1.77 points off?"** Not the split: a
-  49k/1k control reaches 26.38 %, and float32 re-evaluation moves the result by
-  at most 0.06 points. It is specific to that run (seed / regularisation); the
-  same architecture's ensemble is within 0.60.
+- **"Why is the DenseNet-40 single model 1.77 points off?"** Not seed variance:
+  three seeds reach 26.19–26.94 % (SD 0.38). Not the split: a 49k/1k control
+  reaches 26.38 %. Float32 re-evaluation moves the result by at most 0.06
+  points, but only tests inference, not bf16 training. It is a systematic
+  implementation-stack difference specific to the PyTorch DenseNet-40
+  single-model setup (padding/normalisation order, bf16 + torch.compile,
+  per-step decay timing); the same architecture's ensemble is within 0.60.
 - **"Is the capacity gap just the cache?"** No: the cached control isolates the
   protocol at 0.70 points, and the single-KD rows (on the fly for DenseNet-40
   and Wide-ResNet) show the same inversion.

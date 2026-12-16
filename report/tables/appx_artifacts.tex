@@ -1,0 +1,22 @@
+\begin{tabular}{@{}llr@{}}
+\toprule
+Artifact & Content & Runs \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Per run: \texttt{results/runs/<run\_id>/}}} \\
+\texttt{config.json} & resolved hyperparameters & 64 \\
+\texttt{metrics.jsonl} & per-epoch loss, accuracy, LR, time & 64 \\
+\texttt{summary.json} & run metrics, wall time, peak VRAM & 64 \\
+\texttt{eval/metrics.json} & metrics from the float16 cache & 64 \\
+\texttt{eval/metrics\_fp32.json} & metrics from float32 logits & 3 \\
+\texttt{eval/metrics\_canonical.json} & canonical member metrics & 64 \\
+\texttt{eval/test\_logits.npz} & test logits per checkpoint & 64 \\
+\texttt{eval/val\_logits.npz} & validation logits per checkpoint & 64 \\
+\texttt{eval/test\_logits\_fp32.npz} & float32 test logits & 3 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Study level: \texttt{results/}}} \\
+\texttt{all\_runs.json} & per-run metrics and measured cost & -- \\
+\texttt{canonical\_metrics.json} & single source of truth & -- \\
+\texttt{efficiency.json} & latency, MACs, inference memory & -- \\
+\texttt{report\_numbers.json} & headline numbers for the presentation & -- \\
+\bottomrule
+\end{tabular}

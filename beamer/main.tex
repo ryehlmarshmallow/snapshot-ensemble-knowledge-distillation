@@ -192,7 +192,7 @@
 		\footnotesize
 		\begin{itemize}\tightlist
 			\item The $T^{2}$ factor keeps the soft gradient $O(1)$ as $T$ grows: high temperature $\Rightarrow$ logit matching.
-			\item Validation selects $T=8$ and $\gamma=0.5$ (see the backup slides); a large $T$ is essential for a 0.28M-parameter student.
+			\item The main matrix keeps the nominal $T=4$, $\gamma=0.9$ for comparability with the reference, whereas validation selects $T=8$, $\gamma=0.5$ (backup slides). A large $T$ is essential for a 0.28M-parameter student.
 			\item The hard term keeps a real weight: $1-\gamma>0$ in every configuration we report.
 		\end{itemize}
 	\end{frame}
@@ -232,10 +232,10 @@
 		\end{columns}
 
 		\vspace{3pt}
-		\takeaway{same split, same augmentation, same epochs --- differences are attributable.}
+		\takeaway{same split, same augmentation, matched budgets --- differences are attributable.}
 	\end{frame}
 
-	\begin{frame}{Reproduction: the ordering survives}
+	\begin{frame}{Reproduction: the snapshot advantage survives}
 		\begin{columns}[T]
 			\begin{column}{0.53\textwidth}
 				\footnotesize
@@ -247,18 +247,19 @@
 					\midrule
 					DenseNet-40 & 26.19 & \hl{22.53} & 21.93 & $+0.60$ \\
 					Wide-ResNet-32-4 & 23.24 & \hl{20.69} & 21.56 & $-0.87$ \\
-					DenseNet-100$^{\ast}$ & 20.21 & 18.93 & 17.41 & $+1.52$ \\
+					DenseNet-100$^{\ast}$ & 20.21$^{\dagger}$ & 18.93 & 17.41 & $+1.52$ \\
 					\bottomrule
 				\end{tabular}
 
 				\tabnote{Test error (\%); $\Delta = \text{ours} - \text{published}$;
-				$^{\ast}$compute-limited ($B=150$, batch size 32).}
+				$^{\ast}$compute-limited ($B=150$, batch size 32);
+				$^{\dagger}$final cyclic snapshot (\texttt{snapshot\_05}), not a separate step-decay run.}
 
 				\vspace{4pt}
 				\scriptsize
-				\textbf{DenseNet-40 controls} keep the published ordering:\\
-				snapshot $\alpha_0=0.2$ 22.53 $<$ single-cycle 23.61 $<$ snapshot
-				$\alpha_0=0.1$ 24.16 $<$ no-cycle 25.28 $<$ single 26.19.
+				\textbf{DenseNet-40 controls:} snapshot $\alpha_0=0.2$ 22.53 $<$
+				single-cycle 23.61 $<$ snapshot $\alpha_0=0.1$ 24.16; no-cycle 25.28 $<$
+				single 26.19. The top three match the paper; single/no-cycle invert.
 			\end{column}
 			\begin{column}{0.44\textwidth}
 				\centering
@@ -389,7 +390,7 @@
 		\centering
 		\scriptsize
 		\setlength{\tabcolsep}{4pt}
-		\renewcommand{\arraystretch}{1.1}
+		\renewcommand{\arraystretch}{1.0}
 		\begin{tabular}{@{}llllrrr@{}}
 			\toprule
 			Student & Teacher & Supervision & Targets & Test err. & NLL & ECE \\
@@ -399,24 +400,27 @@
 			ResNet-20 & DenseNet-40 & Snapshot-KD & on-the-fly & \hl{29.45} & \hl{1.238} & \hl{13.93} \\
 			ResNet-20 & DenseNet-40 & Snapshot-KD & cached & 30.15 & 1.393 & 15.87 \\
 			ResNet-20 & Wide-ResNet-32-4 & Single-KD & on-the-fly & 31.17 & 1.582 & 18.28 \\
-			ResNet-20 & DenseNet-100 & Snapshot-KD & cached & 30.97 & 1.665 & 19.12 \\
+			ResNet-20 & DenseNet-100$^{\ast}$ & Snapshot-KD & cached & 30.97 & 1.665 & 19.12 \\
 			MobileNetV2 & --- & Scratch & --- & 31.30 & 1.408 & 15.13 \\
 			MobileNetV2 & DenseNet-40 & Single-KD & on-the-fly & 26.96 & 1.376 & 16.11 \\
 			MobileNetV2 & DenseNet-40 & Snapshot-KD & cached & 27.96 & 1.201 & 14.14 \\
 			\bottomrule
 		\end{tabular}
 
-		\vspace{3pt}
+		\vspace{1pt}
+		\tabnote{$^{\ast}$compute-limited ($B=150$, batch size 32), cached targets.}
+
+		\vspace{1pt}
 		\begin{columns}[T]
 			\begin{column}{0.49\textwidth}
-				\raggedright\footnotesize
+				\raggedright\scriptsize
 				\begin{itemize}\tightlist
-					\item KD gain: $-3.76$ (ResNet-20), $-4.34$ points (MobileNetV2).
-					\item Ensemble targets add $-0.53$ and cut ECE $16.56\rightarrow13.93$.
+					\item KD gain: $-3.76$ (ResNet-20), $-4.34$ (MobileNetV2).
+					\item Ensemble targets add $-0.53$ (inside the 1.08-pp single-seed tolerance) and cut ECE $16.56\rightarrow13.93$ --- the calibration gain is the solid win.
 				\end{itemize}
 			\end{column}
 			\begin{column}{0.47\textwidth}
-				\raggedright\footnotesize
+				\raggedright\scriptsize
 				\begin{itemize}\tightlist
 					\item Cached targets cost 0.70 points (control row).
 					\item Error is top-1 test error on the 10k split.
@@ -436,7 +440,7 @@
 				\begin{itemize}\tightlist
 					\item DenseNet-40 (22.53\%) gives the best ensemble student: 29.45\%.
 					\item DenseNet-100 is the most accurate teacher (18.93\%), yet its cached-target student reaches 30.97\% --- 0.82 worse than the cached DenseNet-40 baseline (30.15\%).
-					\item Same inversion for single-KD: 29.98 $\rightarrow$ 31.17 $\rightarrow$ 31.39.
+					\item Same inversion for single-KD: 29.98 (DN-40) $\rightarrow$ 31.17 (WRN) on-the-fly; DenseNet-100's 31.39 is cached and uses its final snapshot (20.21\% teacher).
 					\item Part of the gap is sharpness: the WRN student returns to 29.89\% at $T=8$.
 				\end{itemize}
 			\end{column}
@@ -502,21 +506,22 @@
 					Validation-weighted  & 30.21 & 1.368 & 15.34 \\
 					Inverse-entropy      & 30.47 & 1.418 & 16.39 \\
 					Logit standardisation & 30.06 & 1.580 & 34.57 \\
-					Decoupled KD & \hl{29.98} & \hl{1.254} & \hl{13.30} \\
-					SWA-trained KD & 30.04 & 1.398 & 15.91 \\
+					Decoupled KD (0.225/0.675) & \hl{29.98} & \hl{1.254} & \hl{13.30} \\
+					SWA-trained KD student & 30.04 & 1.398 & 15.91 \\
 					\bottomrule
 				\end{tabular}
 
-				\tabnote{ResNet-20 student, DenseNet-40 ensemble teacher ($T=4$).}
+				\tabnote{ResNet-20 student, DenseNet-40 ensemble teacher ($T=4$); the $0.45/0.45$ DKD weighting scores 29.97\%.}
 			\end{column}
 			\begin{column}{0.41\textwidth}
 				\footnotesize
 				\begin{itemize}\tightlist
-					\item Decoupled KD: $0.17$--$0.18$ points better, with the best calibration.
-					\item Logit standardisation: $-0.09$ error but ECE 34.57\% --- it deletes the confidence signal.
+					\item Decoupled KD: $0.17$--$0.18$ points better, best calibration.
+					\item Logit standardisation: $-0.09$ error, but ECE 34.57\% --- confidence signal lost.
 					\item Validation weighting is a tie ($+0.06$).
-					\item SWA teacher: best one-model (24.79\%) but no output ensemble.
-					\item On-the-fly uniform still wins overall: \hl{29.45}.
+					\item Cached-rule differences sit inside the 1.08-pp single-seed noise floor; target delivery is the only large lever.
+					\item SWA one-model teacher: 24.79\% vs 22.53\% for 6-snap; the SWA-trained KD row is a ResNet-20 SWA student on cached ensemble targets (30.04\%), not distilled from the SWA teacher.
+					\item On-the-fly uniform still best overall: \hl{29.45}.
 				\end{itemize}
 			\end{column}
 		\end{columns}
@@ -531,12 +536,14 @@
 			\begin{column}{0.58\textwidth}
 				\centering
 				\includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
+
+				\tabnote{Ensemble points use the per-model parameter count; deployment stores $m$ checkpoints.}
 			\end{column}
 			\begin{column}{0.39\textwidth}
 				\footnotesize
 				\begin{itemize}\tightlist
 					\item Students keep the deployed model: $-4.29$ (ResNet-20), $-4.34$ (MobileNetV2).
-					\item Ensembles buy accuracy with $m$ passes: 6-snapshot 22.53\% costs $\approx$30\,ms/image at batch 1 versus 1.97\,ms for ResNet-20.
+					\item Ensembles reuse the per-model architecture (storing $m$ checkpoints) and buy accuracy with $m$ passes: 6-snapshot 22.53\% costs $\approx$30\,ms/image at batch 1 versus 1.97\,ms for ResNet-20.
 					\item DenseNet-100 alone already costs 164\,ms per batch of 64 --- about $80\times$ the student.
 				\end{itemize}
 			\end{column}
@@ -546,11 +553,11 @@
 	\begin{frame}{Conclusions}
 		\small
 		\begin{itemize}\tightlist
-			\item \hl{Reproduced:} the published ordering survives on three teachers; residual ensemble gaps 0.60, $-0.87$, 1.52 points.
+			\item \hl{Reproduced:} the snapshot advantage survives on DenseNet-40 and Wide-ResNet-32-4, with DenseNet-100 extending scaling under a compute limit; residual ensemble gaps 0.60, $-0.87$, 1.52 points.
 			\item \hl{Explained:} the gain is competent disagreement plus calibration (ECE 14.27 $\rightarrow$ 2.84), not basin separation (84\% $\rightarrow$ 26--35\% after BN).
-			\item \hl{Distilled:} $-4.29$ and $-4.34$ points at equal inference cost; but a more accurate teacher is a worse teacher (29.45 vs 30.97).
+			\item \hl{Distilled:} $-4.29$ and $-4.34$ points at equal inference cost; but a more accurate teacher can be a worse teacher (cached snapshot-KD 30.15 vs 30.97; on-the-fly single-KD 29.98 vs 31.17).
 			\item \hl{Modified:} decoupled KD is the best cached objective; nothing beats keeping teacher and student on the same augmented batch (29.45).
-			\item \hl{Limits:} one split, single seed for most rows, compute-limited DenseNet-100, one GPU.
+			\item \hl{Limits:} one split, single seed for most rows (1.08-pp two-SD tolerance; 3-seed SD 0.38), compute-limited DenseNet-100, one GPU; 64 runs / 70 GPU-hours (4198 min) total.
 		\end{itemize}
 
 		\vspace{3pt}
@@ -636,7 +643,7 @@
 				\renewcommand{\arraystretch}{1.1}
 				\begin{tabular}{@{}lrrr@{}}
 					\toprule
-					$T$ (WRN $\rightarrow$ RN-20) & Error & NLL & ECE \\
+					$T$ (WRN single $\rightarrow$ RN-20) & Error & NLL & ECE \\
 					\midrule
 					1  & 33.88 & 1.476 & 16.02 \\
 					2  & 32.53 & 1.799 & 20.08 \\

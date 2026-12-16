@@ -1,0 +1,19 @@
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Parameter & Value & Val top-1 (\%) & Test error (\%) & Selected \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Temperature sweep ($\gamma=0.9$, single-teacher Wide-ResNet-32-4)}} \\
+$T$ & $1$ & 66.18 & 33.88 &  \\
+$T$ & $2$ & 67.44 & 32.53 &  \\
+$T$ & $4$ & 69.24 & 31.17 &  \\
+$T$ & $8$ & 70.36 & 29.89 & \emph{val-optimal} \\
+$T$ & $16$ & 69.96 & 29.89 &  \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Loss-weight sweep ($T=4$, single-teacher Wide-ResNet-32-4)}} \\
+$\gamma$ & $0.1$ & 68.54 & 31.43 &  \\
+$\gamma$ & $0.3$ & 68.68 & 30.51 &  \\
+$\gamma$ & $0.5$ & 69.58 & 30.81 & \emph{val-optimal} \\
+$\gamma$ & $0.7$ & 69.12 & 30.96 &  \\
+$\gamma$ & $0.9$ & 69.24 & 31.17 &  \\
+\bottomrule
+\end{tabular}
